@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
-/* Layout: one-screen app. Home = title + 5 world cards; stage grid; full-height game board with a d-pad for older kids. */
+/* Layout: one-screen app. Home = title + 5 world cards; paged stage grid; full-height game board with a d-pad for older kids. */
 :root {
   color-scheme: light;
   --ink: #3a2e4a;
@@ -60,7 +60,9 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .logo span:nth-child(1) { color: var(--berry); }
 .logo span:nth-child(2) { color: #ff9f1c; animation-delay: .2s; }
 .logo span:nth-child(3) { color: var(--leaf); animation-delay: .4s; }
-.hero img { width: clamp(72px, 18vw, 110px); animation: bob 2.4s ease-in-out infinite .6s; }
+.hero-pics { display: flex; align-items: flex-end; }
+.hero-pics img { width: clamp(56px, 14vw, 90px); animation: bob 2.4s ease-in-out infinite .6s; }
+.hero-pics img:nth-child(2) { margin-left: -10px; animation-delay: .9s; }
 .tagline { text-align: center; font-size: 18px; margin: -6px 0 0; color: var(--ink-soft); }
 .worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
 .world-card {
@@ -76,7 +78,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .world-card .name { font-size: 26px; line-height: 1.1; }
 .world-card .desc { font-family: var(--font-body); font-size: 14px; color: var(--ink-soft); margin-top: 2px; }
 .age { display: inline-block; font-size: 14px; padding: 3px 10px; border-radius: 99px; background: var(--paper); margin-bottom: 4px; }
-.world-card .prog { font-size: 15px; margin-top: 4px; color: var(--ink); }
+.world-card .prog { font-size: 15px; margin-top: 4px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .parents { font-size: 14px; line-height: 1.6; color: var(--ink-soft); background: rgba(255,255,255,.6); border-radius: 18px; padding: 12px 16px; max-width: 65ch; margin: 0 auto; }
 .parents b { color: var(--ink); }
 
@@ -88,23 +90,38 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   display: grid; place-items: center; box-shadow: 0 4px 0 var(--shadow); flex: none;
 }
 .icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+.icon-btn:disabled { opacity: .4; cursor: default; }
 .icon-btn svg { width: 28px; height: 28px; }
 .icon-btn.glow { animation: glow 1.2s ease-in-out infinite; }
-.stages-inner { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
-.world-intro { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.7); border-radius: 22px; padding: 12px 16px; }
+.stages-inner { width: 100%; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 24px; }
+.world-intro { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.75); border-radius: 22px; padding: 12px 16px; }
 .world-intro img { width: 64px; flex: none; }
 .world-intro p { margin: 0; font-size: 16px; line-height: 1.5; }
-.stage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.continue { font-size: 22px; padding: 14px 16px; border-radius: 20px; background: var(--sun); box-shadow: 0 5px 0 #d9a800; }
+.continue:active { transform: translateY(3px); box-shadow: 0 2px 0 #d9a800; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pager .icon-btn { width: 44px; height: 44px; }
+.pager .icon-btn svg { width: 24px; height: 24px; }
+.pager .label { font-family: var(--font-display); font-size: 18px; min-width: 104px; text-align: center; color: var(--world-title); font-variant-numeric: tabular-nums; }
+.stage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; }
 .stage-btn {
-  aspect-ratio: 1; max-width: 100%; border-radius: 26px; background: var(--paper);
+  position: relative; aspect-ratio: 1; max-width: 100%; border-radius: 22px; background: var(--paper);
   box-shadow: 0 6px 0 var(--world-accent), 0 10px 18px var(--shadow);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px;
 }
 .stage-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--world-accent); }
-.stage-btn .num { font-size: clamp(38px, 11vw, 56px); line-height: 1; color: var(--world-accent); }
-.stage-btn .size { font-family: var(--font-body); font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.stage-btn img.face { width: 50%; }
+.stage-btn .num { font-size: 20px; line-height: 1; color: var(--world-accent); font-variant-numeric: tabular-nums; }
+.stage-btn .stars-row svg { width: 14px; height: 14px; }
+.stage-btn.locked { background: rgba(255,255,255,.55); box-shadow: 0 6px 0 rgba(58,46,74,.12); cursor: default; }
+.stage-btn.locked img.face { filter: grayscale(1); opacity: .3; }
+.stage-btn.locked .num { color: var(--ink-soft); }
+.stage-btn .lock { position: absolute; width: 34%; top: 26%; left: 33%; }
+.stage-btn.next { outline: 4px solid var(--sun); outline-offset: 2px; }
 .stars-row { display: flex; gap: 2px; }
 .stars-row svg { width: 20px; height: 20px; }
+.parent-toggle { font-size: 14px; color: var(--world-title); display: flex; gap: 8px; align-items: center; justify-content: center; opacity: .85; }
+.parent-toggle input { width: 18px; height: 18px; accent-color: var(--world-accent); }
 
 /* ---------- Game ---------- */
 #game { gap: 6px; }
@@ -113,9 +130,10 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .chip img { width: 26px; height: 26px; }
 .chip.got { background: var(--sun); }
 #board-wrap { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
-#board { display: block; border-radius: 22px; touch-action: none; box-shadow: 0 8px 24px var(--shadow); }
+#decor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#board { position: relative; z-index: 1; display: block; border-radius: 22px; touch-action: none; box-shadow: 0 8px 24px var(--shadow); }
 #bubble {
-  position: absolute; left: 50%; top: 6px; transform: translateX(-50%);
+  position: absolute; z-index: 2; left: 50%; top: 6px; transform: translateX(-50%);
   background: var(--paper); border-radius: 20px; padding: 10px 18px; font-family: var(--font-display); font-size: 20px;
   box-shadow: 0 6px 16px var(--shadow); white-space: nowrap; pointer-events: none; transition: opacity .3s, transform .3s; max-width: calc(100% - 16px);
   overflow: hidden; text-overflow: ellipsis;
@@ -129,7 +147,6 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .dpad .left { grid-column: 1; grid-row: 2; }
 .dpad .down { grid-column: 2; grid-row: 2; }
 .dpad .right { grid-column: 3; grid-row: 2; }
-.dpad[hidden], .overlay[hidden], #confetti[hidden] { display: none !important; }
 
 /* ---------- Win overlay ---------- */
 .overlay {
@@ -156,6 +173,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .win-btns button.primary { background: var(--sun); box-shadow: 0 4px 0 #d9a800; }
 .win-btns button:active { transform: translateY(3px); box-shadow: none; }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; width: 100%; height: 100%; }
+.dpad[hidden], .overlay[hidden], #confetti[hidden] { display: none !important; }
 
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes hop { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-14px) rotate(4deg); } }
@@ -172,14 +190,14 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   <div class="home-inner">
     <div class="hero">
       <h1 class="logo" aria-label="미로온"><span>미</span><span>로</span><span>온</span></h1>
-      <img id="hero-pic" alt="">
+      <div class="hero-pics" id="hero-pics"></div>
     </div>
     <p class="tagline">친구를 도와 길을 찾아 주세요!</p>
     <div class="worlds" id="world-list"></div>
     <div class="parents">
-      <b>부모님께</b> · 꽃밭(3살)에서는 손가락으로 토끼를 끌고 가면 돼요. 가만히 있으면 반짝이는 길 힌트가 나와요.
+      <b>부모님께</b> · 세상마다 1,000단계가 있고, 단계마다 미로와 친구 모습이 달라요. 같은 단계는 언제 해도 같은 미로예요.
+      꽃밭(3살)에서는 손가락으로 친구를 끌고 가면 되고, 가만히 있으면 반짝이는 길 힌트가 나와요.
       바닷가부터는 별 3개를 모으고, 눈나라부터는 열쇠를 찾아야 문이 열려요. 우주에서는 주변만 보이는 어둠 속을 탐험해요.
-      화살표 버튼이나 키보드 방향키로도 움직일 수 있어요.
     </div>
   </div>
 </section>
@@ -191,13 +209,22 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   </div>
   <div class="stages-inner">
     <div class="world-intro"><img id="stages-pic" alt=""><p id="stages-desc"></p></div>
+    <button class="continue" id="btn-continue"></button>
+    <div class="pager">
+      <button class="icon-btn" id="pg-first" aria-label="10쪽 앞으로"></button>
+      <button class="icon-btn" id="pg-prev" aria-label="앞 쪽"></button>
+      <span class="label" id="pg-label"></span>
+      <button class="icon-btn" id="pg-next" aria-label="다음 쪽"></button>
+      <button class="icon-btn" id="pg-last" aria-label="10쪽 뒤로"></button>
+    </div>
     <div class="stage-grid" id="stage-grid"></div>
+    <label class="parent-toggle"><input type="checkbox" id="unlock-all"> 모든 단계 열기 (부모님·테스트용)</label>
   </div>
 </section>
 
 <section id="game" class="screen" hidden>
   <div class="topbar">
-    <button class="icon-btn" id="game-back" aria-label="스테이지 고르기"></button>
+    <button class="icon-btn" id="game-back" aria-label="단계 고르기"></button>
     <h2 id="game-title"></h2>
     <button class="icon-btn" id="btn-hint" aria-label="힌트 보기"></button>
     <button class="icon-btn" id="btn-restart" aria-label="다시 하기"></button>
@@ -205,6 +232,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   </div>
   <div class="chips" id="chips"></div>
   <div id="board-wrap">
+    <canvas id="decor" aria-hidden="true"></canvas>
     <canvas id="board" aria-label="미로 판"></canvas>
     <div id="bubble" class="hide"></div>
   </div>
@@ -235,80 +263,134 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 'use strict';
 
 /* =========================================================
-   Art: little hand-drawn SVG friends (100×100 viewBox)
+   Art: hand-drawn SVG friends with color palettes (100×100)
    ========================================================= */
 const O = '#3a2e4a'; // outline ink
-const SVG = {
-  bunny: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <ellipse cx="35" cy="27" rx="10" ry="24" fill="#fff" stroke="${O}" stroke-width="3" transform="rotate(-8 35 27)"/>
-    <ellipse cx="65" cy="27" rx="10" ry="24" fill="#fff" stroke="${O}" stroke-width="3" transform="rotate(8 65 27)"/>
-    <ellipse cx="35" cy="29" rx="4.5" ry="15" fill="#ffb3c7" transform="rotate(-8 35 29)"/>
-    <ellipse cx="65" cy="29" rx="4.5" ry="15" fill="#ffb3c7" transform="rotate(8 65 29)"/>
-    <ellipse cx="50" cy="64" rx="32" ry="29" fill="#fff" stroke="${O}" stroke-width="3"/>
-    <circle cx="38" cy="60" r="5" fill="${O}"/><circle cx="62" cy="60" r="5" fill="${O}"/>
-    <circle cx="39.8" cy="58.2" r="1.8" fill="#fff"/><circle cx="63.8" cy="58.2" r="1.8" fill="#fff"/>
-    <ellipse cx="29" cy="71" rx="6.5" ry="4" fill="#ffb3c7"/><ellipse cx="71" cy="71" rx="6.5" ry="4" fill="#ffb3c7"/>
+const eyes = (x1, x2, y, r = 5) => `<circle cx="${x1}" cy="${y}" r="${r}" fill="${O}"/><circle cx="${x2}" cy="${y}" r="${r}" fill="${O}"/>
+  <circle cx="${x1 + r * .36}" cy="${y - r * .36}" r="${r * .36}" fill="#fff"/><circle cx="${x2 + r * .36}" cy="${y - r * .36}" r="${r * .36}" fill="#fff"/>`;
+const smile = (x, y, w = 6) => `<path d="M${x - w} ${y} Q${x} ${y + w * .8} ${x + w} ${y}" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>`;
+const cheeks = (x1, x2, y, c = '#ffb3c7') => `<ellipse cx="${x1}" cy="${y}" rx="6" ry="4" fill="${c}" opacity=".8"/><ellipse cx="${x2}" cy="${y}" rx="6" ry="4" fill="${c}" opacity=".8"/>`;
+function spikes(cx, cy, rIn, rOut, a0, a1, n) {
+  let d = '';
+  for (let k = 0; k <= n; k++) {
+    const a = (a0 + (a1 - a0) * k / n) * Math.PI / 180, R = k % 2 ? rIn : rOut;
+    d += (k ? 'L' : 'M') + (cx + R * Math.cos(a)).toFixed(1) + ' ' + (cy + R * Math.sin(a)).toFixed(1) + ' ';
+  }
+  return d + 'Z';
+}
+
+const ART = {
+  /* ---- heroes ---- */
+  bunny: { anchor: { x: 50, y: 38 }, pals: [
+      { fur: '#ffffff', inner: '#ffb3c7' }, { fur: '#f5e6cf', inner: '#ffb08a' }, { fur: '#dcd6e4', inner: '#ffb3c7' }, { fur: '#ffe3ee', inner: '#ff8fb1' }],
+    svg: (p) => `
+    <ellipse cx="35" cy="27" rx="10" ry="24" fill="${p.fur}" stroke="${O}" stroke-width="3" transform="rotate(-8 35 27)"/>
+    <ellipse cx="65" cy="27" rx="10" ry="24" fill="${p.fur}" stroke="${O}" stroke-width="3" transform="rotate(8 65 27)"/>
+    <ellipse cx="35" cy="29" rx="4.5" ry="15" fill="${p.inner}" transform="rotate(-8 35 29)"/>
+    <ellipse cx="65" cy="29" rx="4.5" ry="15" fill="${p.inner}" transform="rotate(8 65 29)"/>
+    <ellipse cx="50" cy="64" rx="32" ry="29" fill="${p.fur}" stroke="${O}" stroke-width="3"/>
+    ${eyes(38, 62, 60)}${cheeks(29, 71, 71)}
     <path d="M46.5 67 h7 l-3.5 3.8z" fill="#ff7fa3" stroke="#ff7fa3" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M44 74 Q47 78 50 74 Q53 78 56 74" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>
-  </svg>`,
-  bear: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <circle cx="25" cy="30" r="13" fill="#c98652" stroke="${O}" stroke-width="3"/>
-    <circle cx="75" cy="30" r="13" fill="#c98652" stroke="${O}" stroke-width="3"/>
-    <circle cx="25" cy="30" r="6.5" fill="#f1c9a0"/><circle cx="75" cy="30" r="6.5" fill="#f1c9a0"/>
-    <circle cx="50" cy="58" r="33" fill="#c98652" stroke="${O}" stroke-width="3"/>
-    <ellipse cx="50" cy="70" rx="15" ry="11" fill="#f5dcbf"/>
-    <circle cx="37" cy="53" r="5" fill="${O}"/><circle cx="63" cy="53" r="5" fill="${O}"/>
-    <circle cx="38.8" cy="51.2" r="1.8" fill="#fff"/><circle cx="64.8" cy="51.2" r="1.8" fill="#fff"/>
+    <path d="M44 74 Q47 78 50 74 Q53 78 56 74" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>` },
+  chick: { anchor: { x: 62, y: 28, r: 18 }, pals: [{ body: '#ffe066', wing: '#ffc93c' }, { body: '#fff0a8', wing: '#ffd966' }, { body: '#ffd9a0', wing: '#ffb866' }],
+    svg: (p) => `
+    <ellipse cx="38" cy="93" rx="8" ry="4" fill="#ff9f1c"/><ellipse cx="62" cy="93" rx="8" ry="4" fill="#ff9f1c"/>
+    <path d="M46 28 Q42 12 52 9 Q49 18 55 26" fill="${p.body}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="21" cy="62" rx="8" ry="14" fill="${p.wing}" stroke="${O}" stroke-width="2.5" transform="rotate(25 21 62)"/>
+    <ellipse cx="79" cy="62" rx="8" ry="14" fill="${p.wing}" stroke="${O}" stroke-width="2.5" transform="rotate(-25 79 62)"/>
+    <circle cx="50" cy="58" r="34" fill="${p.body}" stroke="${O}" stroke-width="3"/>
+    ${eyes(39, 61, 52)}${cheeks(29, 71, 64)}
+    <path d="M43 60 L57 60 L50 69 Z" fill="#ff9f1c" stroke="#e07f10" stroke-width="2" stroke-linejoin="round"/>` },
+  bear: { anchor: { x: 50, y: 27 }, pals: [
+      { fur: '#c98652', light: '#f5dcbf', ear: '#f1c9a0' }, { fur: '#e3a857', light: '#fbe7c6', ear: '#f7d5a5' }, { fur: '#a2928a', light: '#efe4dc', ear: '#dccbc0' }],
+    svg: (p) => `
+    <circle cx="25" cy="30" r="13" fill="${p.fur}" stroke="${O}" stroke-width="3"/>
+    <circle cx="75" cy="30" r="13" fill="${p.fur}" stroke="${O}" stroke-width="3"/>
+    <circle cx="25" cy="30" r="6.5" fill="${p.ear}"/><circle cx="75" cy="30" r="6.5" fill="${p.ear}"/>
+    <circle cx="50" cy="58" r="33" fill="${p.fur}" stroke="${O}" stroke-width="3"/>
+    <ellipse cx="50" cy="70" rx="15" ry="11" fill="${p.light}"/>
+    ${eyes(37, 63, 53)}
     <ellipse cx="50" cy="65" rx="5.5" ry="4" fill="${O}"/>
-    <path d="M45 72 Q50 77 55 72" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>
-    <ellipse cx="27" cy="66" rx="6" ry="4" fill="#ff9e9e" opacity=".7"/><ellipse cx="73" cy="66" rx="6" ry="4" fill="#ff9e9e" opacity=".7"/>
-  </svg>`,
-  cat: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <path d="M20 48 L25 12 L49 32 Z" fill="#f6a04d" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M80 48 L75 12 L51 32 Z" fill="#f6a04d" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    ${smile(50, 72, 5)}${cheeks(27, 73, 66, '#ff9e9e')}` },
+  hedgehog: { anchor: { x: 50, y: 18 }, pals: [{ spike: '#8b6a4f', face: '#f3d9b8' }, { spike: '#6f6a7d', face: '#efe3d0' }, { spike: '#b07a4a', face: '#fbe6c8' }],
+    svg: (p) => `
+    <path d="${spikes(50, 56, 32, 44, 150, 390, 18)}" fill="${p.spike}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="29" cy="46" r="7" fill="${p.face}" stroke="${O}" stroke-width="2.5"/><circle cx="71" cy="46" r="7" fill="${p.face}" stroke="${O}" stroke-width="2.5"/>
+    <ellipse cx="50" cy="66" rx="27" ry="23" fill="${p.face}" stroke="${O}" stroke-width="3"/>
+    ${eyes(40, 60, 61, 4.5)}
+    <circle cx="50" cy="71" r="4" fill="${O}"/>${smile(50, 77, 4)}${cheeks(32, 68, 72)}` },
+  cat: { anchor: { x: 50, y: 34 }, pals: [
+      { fur: '#f6a04d', stripe: '#d9782a' }, { fur: '#c4bfcf', stripe: '#8f899d' }, { fur: '#f7e1b5', stripe: '#e0b977' }, { fur: '#fbfaf7', stripe: '#f0c58f' }],
+    svg: (p) => `
+    <path d="M20 48 L25 12 L49 32 Z" fill="${p.fur}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M80 48 L75 12 L51 32 Z" fill="${p.fur}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
     <path d="M27 38 L29 21 L40 31 Z" fill="#ffb3c7"/><path d="M73 38 L71 21 L60 31 Z" fill="#ffb3c7"/>
-    <ellipse cx="50" cy="60" rx="34" ry="29" fill="#f6a04d" stroke="${O}" stroke-width="3"/>
-    <path d="M44 33 l2 9 M50 32 v10 M56 33 l-2 9" stroke="#d9782a" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="38" cy="58" rx="4.5" ry="5.5" fill="${O}"/><ellipse cx="62" cy="58" rx="4.5" ry="5.5" fill="${O}"/>
-    <circle cx="39.6" cy="56" r="1.7" fill="#fff"/><circle cx="63.6" cy="56" r="1.7" fill="#fff"/>
+    <ellipse cx="50" cy="60" rx="34" ry="29" fill="${p.fur}" stroke="${O}" stroke-width="3"/>
+    <path d="M44 33 l2 9 M50 32 v10 M56 33 l-2 9" stroke="${p.stripe}" stroke-width="3" stroke-linecap="round"/>
+    ${eyes(38, 62, 58)}
     <path d="M46.5 66 h7 l-3.5 3.5z" fill="#ff7fa3" stroke="#ff7fa3" stroke-width="1.5" stroke-linejoin="round"/>
     <path d="M44 73 Q47 77 50 72 Q53 77 56 73" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M30 66 h-16 M30 71 l-14 4 M70 66 h16 M70 71 l14 4" stroke="${O}" stroke-width="2" stroke-linecap="round"/>
-  </svg>`,
-  penguin: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path d="M30 66 h-16 M30 71 l-14 4 M70 66 h16 M70 71 l14 4" stroke="${O}" stroke-width="2" stroke-linecap="round"/>` },
+  crab: { anchor: null, pals: [{ shell: '#ff6b5b', dark: '#d9473a' }, { shell: '#ff9f45', dark: '#de7a1f' }, { shell: '#ff7fa3', dark: '#d9577f' }],
+    svg: (p) => `
+    <path d="M24 66 l-14 4 M24 74 l-12 10 M76 66 l14 4 M76 74 l12 10" stroke="${p.dark}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M30 56 L20 42 M70 56 L80 42" stroke="${p.shell}" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="14" cy="34" rx="7" ry="12" fill="${p.shell}" stroke="${O}" stroke-width="2.5" transform="rotate(-25 14 34)"/>
+    <ellipse cx="26" cy="30" rx="6" ry="11" fill="${p.shell}" stroke="${O}" stroke-width="2.5" transform="rotate(22 26 30)"/>
+    <ellipse cx="86" cy="34" rx="7" ry="12" fill="${p.shell}" stroke="${O}" stroke-width="2.5" transform="rotate(25 86 34)"/>
+    <ellipse cx="74" cy="30" rx="6" ry="11" fill="${p.shell}" stroke="${O}" stroke-width="2.5" transform="rotate(-22 74 30)"/>
+    <path d="M40 48 L38 30 M60 48 L62 30" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="38" cy="27" r="8" fill="#fff" stroke="${O}" stroke-width="3"/><circle cx="62" cy="27" r="8" fill="#fff" stroke="${O}" stroke-width="3"/>
+    <circle cx="39" cy="28" r="3.8" fill="${O}"/><circle cx="61" cy="28" r="3.8" fill="${O}"/>
+    <ellipse cx="50" cy="64" rx="30" ry="22" fill="${p.shell}" stroke="${O}" stroke-width="3"/>
+    ${smile(50, 68, 7)}${cheeks(34, 66, 66, '#ffd0c8')}` },
+  penguin: { anchor: null, pals: [{ body: '#2f3e66', hat: '#ff6f91' }, { body: '#2f3e66', hat: '#4fb36a' }, { body: '#3b5f8a', hat: '#ffd23f' }, { body: '#4a4a5e', hat: '#8a6fd1' }],
+    svg: (p) => `
     <ellipse cx="37" cy="93" rx="9" ry="4.5" fill="#ffa53a"/><ellipse cx="63" cy="93" rx="9" ry="4.5" fill="#ffa53a"/>
-    <ellipse cx="50" cy="56" rx="34" ry="37" fill="#2f3e66" stroke="${O}" stroke-width="3"/>
+    <ellipse cx="50" cy="56" rx="34" ry="37" fill="${p.body}" stroke="${O}" stroke-width="3"/>
     <circle cx="39" cy="50" r="14" fill="#fff"/><circle cx="61" cy="50" r="14" fill="#fff"/>
     <ellipse cx="50" cy="68" rx="23" ry="21" fill="#fff"/>
-    <circle cx="40" cy="51" r="4.5" fill="${O}"/><circle cx="60" cy="51" r="4.5" fill="${O}"/>
-    <circle cx="41.6" cy="49.4" r="1.6" fill="#fff"/><circle cx="61.6" cy="49.4" r="1.6" fill="#fff"/>
+    ${eyes(40, 60, 51, 4.5)}
     <path d="M43 59 L57 59 L50 67 Z" fill="#ffa53a" stroke="#e07f10" stroke-width="2" stroke-linejoin="round"/>
-    <ellipse cx="32" cy="62" rx="5" ry="3.5" fill="#ffb3c7"/><ellipse cx="68" cy="62" rx="5" ry="3.5" fill="#ffb3c7"/>
-    <path d="M30 14 Q50 2 70 14 Q50 20 30 14z" fill="#ff6f91"/><circle cx="50" cy="6" r="5" fill="#fff"/>
-  </svg>`,
-  puppy: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    ${cheeks(32, 68, 62)}
+    <path d="M28 20 Q50 0 72 20 Q50 26 28 20z" fill="${p.hat}" stroke="${O}" stroke-width="2.5"/><circle cx="50" cy="7" r="5.5" fill="#fff" stroke="${O}" stroke-width="2"/>` },
+  puppy: { anchor: null, pals: [{ face: '#f3d6a4', ear: '#a0673e', spot: '#e0ae72' }, { face: '#ffffff', ear: '#6b5a4e', spot: '#d9cfc7' }, { face: '#e9c08a', ear: '#c17d3c', spot: '#fff3df' }],
+    svg: (p) => `
     <circle cx="50" cy="54" r="42" fill="#dff4ff" fill-opacity=".55" stroke="#ffffff" stroke-width="4"/>
-    <ellipse cx="25" cy="52" rx="9" ry="18" fill="#a0673e" stroke="${O}" stroke-width="3" transform="rotate(14 25 52)"/>
-    <ellipse cx="75" cy="52" rx="9" ry="18" fill="#a0673e" stroke="${O}" stroke-width="3" transform="rotate(-14 75 52)"/>
-    <circle cx="50" cy="56" r="25" fill="#f3d6a4" stroke="${O}" stroke-width="3"/>
-    <ellipse cx="60" cy="49" rx="8" ry="7" fill="#e0ae72"/>
-    <circle cx="40" cy="51" r="4.5" fill="${O}"/><circle cx="60" cy="51" r="4.5" fill="${O}"/>
-    <circle cx="41.6" cy="49.4" r="1.6" fill="#fff"/><circle cx="61.6" cy="49.4" r="1.6" fill="#fff"/>
+    <ellipse cx="25" cy="52" rx="9" ry="18" fill="${p.ear}" stroke="${O}" stroke-width="3" transform="rotate(14 25 52)"/>
+    <ellipse cx="75" cy="52" rx="9" ry="18" fill="${p.ear}" stroke="${O}" stroke-width="3" transform="rotate(-14 75 52)"/>
+    <circle cx="50" cy="56" r="25" fill="${p.face}" stroke="${O}" stroke-width="3"/>
+    <ellipse cx="60" cy="49" rx="8" ry="7" fill="${p.spot}"/>
+    ${eyes(40, 60, 51, 4.5)}
     <ellipse cx="50" cy="61" rx="5.5" ry="4" fill="${O}"/>
     <path d="M44 67 Q50 71 56 67" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M47.5 68.5 q2.5 7 5 0z" fill="#ff7fa3"/>
-    <path d="M26 30 Q34 18 48 16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-  </svg>`,
-  carrot: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path d="M26 30 Q34 18 48 16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>` },
+  alien: { anchor: null, pals: [{ skin: '#8fe08a', dark: '#5cb85c' }, { skin: '#9fd8ff', dark: '#5aaee0' }, { skin: '#d8b4ff', dark: '#a57be0' }],
+    svg: (p) => `
+    <path d="M38 28 L30 10 M62 28 L70 10" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="30" cy="9" r="5.5" fill="#ffd23f" stroke="${O}" stroke-width="2.5"/><circle cx="70" cy="9" r="5.5" fill="#ff6f91" stroke="${O}" stroke-width="2.5"/>
+    <ellipse cx="50" cy="58" rx="36" ry="33" fill="${p.skin}" stroke="${O}" stroke-width="3"/>
+    <circle cx="28" cy="40" r="3.5" fill="${p.dark}"/><circle cx="72" cy="38" r="4.5" fill="${p.dark}"/><circle cx="64" cy="30" r="2.6" fill="${p.dark}"/>
+    <ellipse cx="38" cy="56" rx="8" ry="11" fill="${O}"/><ellipse cx="62" cy="56" rx="8" ry="11" fill="${O}"/>
+    <circle cx="41" cy="51" r="3" fill="#fff"/><circle cx="65" cy="51" r="3" fill="#fff"/>
+    ${smile(50, 74, 7)}${cheeks(26, 74, 68)}` },
+
+  /* ---- goals ---- */
+  carrot: { pals: [{}], svg: () => `
     <ellipse cx="42" cy="22" rx="7" ry="15" fill="#5cc46b" stroke="${O}" stroke-width="2.5" transform="rotate(-25 42 22)"/>
     <ellipse cx="58" cy="22" rx="7" ry="15" fill="#5cc46b" stroke="${O}" stroke-width="2.5" transform="rotate(25 58 22)"/>
     <ellipse cx="50" cy="18" rx="6" ry="14" fill="#7ad67f" stroke="${O}" stroke-width="2.5"/>
     <path d="M30 38 Q50 28 70 38 Q66 66 52 92 Q50 95 48 92 Q34 66 30 38Z" fill="#ff8a2a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
     <path d="M38 50 h8 M54 60 h8 M42 72 h7" stroke="#d4610f" stroke-width="3" stroke-linecap="round"/>
     <circle cx="44" cy="45" r="2.2" fill="${O}"/><circle cx="56" cy="45" r="2.2" fill="${O}"/>
-    <path d="M46.5 50 Q50 53 53.5 50" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>
-  </svg>`,
-  honey: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path d="M46.5 50 Q50 53 53.5 50" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>` },
+  strawberry: { pals: [{}], svg: () => `
+    <path d="M50 30 C80 26 88 50 72 74 C64 86 56 92 50 94 C44 92 36 86 28 74 C12 50 20 26 50 30Z" fill="#ff4d6d" stroke="${O}" stroke-width="3"/>
+    <path d="M50 34 L34 22 L45 25 L50 12 L55 25 L66 22Z" fill="#5cc46b" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    ${[[36, 46], [64, 46], [28, 60], [72, 60], [38, 80], [62, 80], [50, 87]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2" ry="3" fill="#ffe08a"/>`).join('')}
+    <circle cx="43" cy="60" r="2.8" fill="${O}"/><circle cx="57" cy="60" r="2.8" fill="${O}"/>${smile(50, 67, 4)}` },
+  honey: { pals: [{}], svg: () => `
     <ellipse cx="50" cy="64" rx="32" ry="28" fill="#e8a33d" stroke="${O}" stroke-width="3"/>
     <rect x="26" y="28" width="48" height="12" rx="6" fill="#c8822a" stroke="${O}" stroke-width="3"/>
     <path d="M28 40 Q30 52 36 48 Q40 58 46 48 Q52 56 58 47 Q64 55 68 46 Q72 50 72 40Z" fill="#ffd23f"/>
@@ -316,53 +398,111 @@ const SVG = {
     <path d="M42 70 h16" stroke="#e8a33d" stroke-width="3" stroke-linecap="round"/>
     <ellipse cx="78" cy="22" rx="9" ry="7" fill="#ffd23f" stroke="${O}" stroke-width="2.5"/>
     <path d="M75 16 v12 M80 16 v12" stroke="${O}" stroke-width="2"/>
-    <ellipse cx="76" cy="13" rx="5" ry="4" fill="#fff" stroke="${O}" stroke-width="1.5" opacity=".9"/>
-  </svg>`,
-  fish: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <path d="M70 50 L93 32 Q88 50 93 68 Z" fill="#7cc8f5" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
-    <ellipse cx="44" cy="50" rx="32" ry="20" fill="#5bb7f0" stroke="${O}" stroke-width="3"/>
-    <path d="M40 31 Q50 20 60 33" fill="#7cc8f5" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M46 40 q6 10 0 20 M56 40 q6 10 0 20" fill="none" stroke="#3d95cf" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="76" cy="13" rx="5" ry="4" fill="#fff" stroke="${O}" stroke-width="1.5" opacity=".9"/>` },
+  acorn: { pals: [{}], svg: () => `
+    <path d="M50 24 Q52 14 60 11" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M26 46 Q24 78 50 92 Q76 78 74 46Z" fill="#d9954a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M18 46 Q50 12 82 46 Q50 56 18 46Z" fill="#8b5a2b" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M32 32 l10 12 M46 26 l8 16 M60 28 l2 14 M70 36 l-4 10" stroke="#6e4420" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="42" cy="66" r="3" fill="${O}"/><circle cx="58" cy="66" r="3" fill="${O}"/>${smile(50, 74, 5)}` },
+  fish: { pals: [{ body: '#5bb7f0', fin: '#7cc8f5', stripe: '#3d95cf' }, { body: '#ff9f45', fin: '#ffc07a', stripe: '#e07a1f' }, { body: '#ff7fa3', fin: '#ffb3c7', stripe: '#e05a83' }],
+    svg: (p) => `
+    <path d="M70 50 L93 32 Q88 50 93 68 Z" fill="${p.fin}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="44" cy="50" rx="32" ry="20" fill="${p.body}" stroke="${O}" stroke-width="3"/>
+    <path d="M40 31 Q50 20 60 33" fill="${p.fin}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M46 40 q6 10 0 20 M56 40 q6 10 0 20" fill="none" stroke="${p.stripe}" stroke-width="2.5" stroke-linecap="round"/>
     <circle cx="26" cy="46" r="4.5" fill="${O}"/><circle cx="27.5" cy="44.5" r="1.6" fill="#fff"/>
-    <path d="M15 55 Q19 58 23 56" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>
-  </svg>`,
-  igloo: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path d="M15 55 Q19 58 23 56" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>` },
+  shell: { pals: [{ main: '#ffb3c7', dark: '#f07ea0' }, { main: '#ffd0a8', dark: '#f0a26a' }, { main: '#d8c8ff', dark: '#a98be8' }],
+    svg: (p) => `
+    <path d="M40 84 h20 l-4 9 h-12z" fill="${p.main}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M50 86 L12 46 Q50 2 88 46 Z" fill="${p.main}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 84 L24 40 M50 84 L37 28 M50 84 L50 22 M50 84 L63 28 M50 84 L76 40" stroke="${p.dark}" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="70" cy="70" r="7" fill="#fff" stroke="${O}" stroke-width="2"/><circle cx="68" cy="68" r="2" fill="#fff8e1"/>` },
+  igloo: { pals: [{}], svg: () => `
     <path d="M10 84 A40 40 0 0 1 90 84 Z" fill="#f4fbff" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
     <path d="M18 66 H82 M14 76 H86 M24 54 H76 M36 44 H64" stroke="#a9cbe3" stroke-width="2.5"/>
     <path d="M30 54 v12 M50 44 v10 M70 54 v12 M40 66 v10 M60 66 v10 M24 76 v8 M76 76 v8" stroke="#a9cbe3" stroke-width="2.5"/>
     <path d="M38 84 V72 A12 12 0 0 1 62 72 V84 Z" fill="#6d9cc0" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
     <path d="M6 86 H94" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="50" cy="20" r="6" fill="#ff6f91"/><path d="M50 26 V44" stroke="${O}" stroke-width="2.5"/>
-  </svg>`,
-  rocket: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <circle cx="50" cy="20" r="6" fill="#ff6f91"/><path d="M50 26 V44" stroke="${O}" stroke-width="2.5"/>` },
+  snowman: { pals: [{ scarf: '#ff6f91' }, { scarf: '#4fb36a' }, { scarf: '#5bb7f0' }],
+    svg: (p) => `
+    <circle cx="50" cy="70" r="23" fill="#fff" stroke="${O}" stroke-width="3"/>
+    <circle cx="50" cy="38" r="17" fill="#fff" stroke="${O}" stroke-width="3"/>
+    <rect x="37" y="8" width="26" height="15" rx="3" fill="${O}"/><rect x="30" y="21" width="40" height="5" rx="2.5" fill="${O}"/>
+    <path d="M34 51 Q50 60 66 51 L66 57 Q50 66 34 57Z M58 56 l4 16 l7 -2 l-4 -14z" fill="${p.scarf}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="44" cy="36" r="2.8" fill="${O}"/><circle cx="56" cy="36" r="2.8" fill="${O}"/>
+    <path d="M50 40 L62 43 L50 45Z" fill="#ff8a2a"/>
+    <circle cx="50" cy="70" r="2.8" fill="${O}"/><circle cx="50" cy="81" r="2.8" fill="${O}"/>` },
+  rocket: { pals: [{ wing: '#ff6f91' }, { wing: '#4fb36a' }, { wing: '#5bb7f0' }],
+    svg: (p) => `
     <path d="M40 76 Q50 100 60 76 Z" fill="#ffd23f" stroke="#ff8a2a" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M34 58 L20 76 L36 72 Z" fill="#ff6f91" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M66 58 L80 76 L64 72 Z" fill="#ff6f91" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M34 58 L20 76 L36 72 Z" fill="${p.wing}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M66 58 L80 76 L64 72 Z" fill="${p.wing}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
     <path d="M50 6 Q72 26 66 76 H34 Q28 26 50 6Z" fill="#fff" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M40 18 Q50 10 60 18" fill="#ff6f91" stroke="${O}" stroke-width="3"/>
+    <path d="M40 18 Q50 10 60 18" fill="${p.wing}" stroke="${O}" stroke-width="3"/>
     <circle cx="50" cy="40" r="10" fill="#7fd3ff" stroke="${O}" stroke-width="3"/>
-    <circle cx="46.5" cy="37" r="3" fill="#fff"/>
-  </svg>`,
-  star: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <circle cx="46.5" cy="37" r="3" fill="#fff"/>` },
+  planet: { pals: [{ body: '#ffb36b', band: '#ff8a2a', ring: '#ffd23f' }, { body: '#8fd3ff', band: '#5aaee0', ring: '#ff9fbd' }, { body: '#c9a8ff', band: '#a57be0', ring: '#7ad67f' }],
+    svg: (p) => `
+    <g transform="rotate(-15 50 50)">
+      <path d="M6 50 A44 12 0 0 1 94 50" fill="none" stroke="${O}" stroke-width="10"/><path d="M6 50 A44 12 0 0 1 94 50" fill="none" stroke="${p.ring}" stroke-width="5"/>
+    </g>
+    <circle cx="50" cy="50" r="27" fill="${p.body}" stroke="${O}" stroke-width="3"/>
+    <path d="M26 40 Q50 46 74 40 M24 58 Q50 64 76 58" stroke="${p.band}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g transform="rotate(-15 50 50)">
+      <path d="M6 50 A44 12 0 0 0 94 50" fill="none" stroke="${O}" stroke-width="10"/><path d="M6 50 A44 12 0 0 0 94 50" fill="none" stroke="${p.ring}" stroke-width="5"/>
+    </g>
+    <circle cx="42" cy="48" r="3" fill="${O}"/><circle cx="58" cy="48" r="3" fill="${O}"/>${smile(50, 54, 4)}` },
+
+  /* ---- items ---- */
+  star: { pals: [{}], svg: () => `
     <path d="M50 6 L62 36 L94 38 L69 58 L77 90 L50 72 L23 90 L31 58 L6 38 L38 36 Z" fill="#ffd23f" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
     <circle cx="41" cy="50" r="3.2" fill="${O}"/><circle cx="59" cy="50" r="3.2" fill="${O}"/>
-    <path d="M44 59 Q50 64 56 59" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
-  </svg>`,
-  key: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path d="M44 59 Q50 64 56 59" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` },
+  key: { pals: [{}], svg: () => `
     <circle cx="32" cy="36" r="20" fill="#ffd23f" stroke="${O}" stroke-width="4"/>
     <circle cx="32" cy="36" r="8" fill="#fff6d8" stroke="${O}" stroke-width="3"/>
     <path d="M46 50 L82 86 M66 70 L74 62 M74 78 L82 70" stroke="${O}" stroke-width="12" stroke-linecap="round"/>
-    <path d="M46 50 L82 86 M66 70 L74 62 M74 78 L82 70" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>
-  </svg>`,
-  lock: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path d="M46 50 L82 86 M66 70 L74 62 M74 78 L82 70" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>` },
+  lock: { pals: [{}], svg: () => `
     <path d="M32 46 V34 A18 18 0 0 1 68 34 V46" fill="none" stroke="${O}" stroke-width="10"/>
     <path d="M32 46 V34 A18 18 0 0 1 68 34 V46" fill="none" stroke="#b9b2c8" stroke-width="5"/>
     <rect x="22" y="44" width="56" height="44" rx="10" fill="#ff6f91" stroke="${O}" stroke-width="4"/>
-    <circle cx="50" cy="62" r="6" fill="${O}"/><path d="M50 64 v12" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
-  </svg>`
+    <circle cx="50" cy="62" r="6" fill="${O}"/><path d="M50 64 v12" stroke="${O}" stroke-width="5" stroke-linecap="round"/>` }
 };
+/* accessories sit on top of a hero's head (drawn upward from 0,0) */
+const ACC = {
+  bow: (c) => `<path d="M0 0 L-15 -9 L-15 9 Z M0 0 L15 -9 L15 9Z" fill="${c}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/><circle r="4.5" fill="${c}" stroke="${O}" stroke-width="2.5"/>`,
+  flower: (c) => [0, 1, 2, 3, 4].map(k => { const a = k * 1.2566 - 1.57; return `<circle cx="${(Math.cos(a) * 6.5).toFixed(1)}" cy="${(-6 + Math.sin(a) * 6.5).toFixed(1)}" r="5" fill="${c}" stroke="${O}" stroke-width="1.8"/>`; }).join('') + `<circle cx="0" cy="-6" r="4" fill="#ffd23f" stroke="${O}" stroke-width="1.8"/>`,
+  crown: (c) => `<path d="M-14 2 L-15 -15 L-7 -7 L0 -20 L7 -7 L15 -15 L14 2Z" fill="#ffd23f" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="-4" r="3" fill="${c}"/>`,
+  partyhat: (c) => `<path d="M-11 2 L0 -26 L11 2Z" fill="${c}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-6 -10 L5 -6 M-3 -18 L3 -15" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="0" cy="-27" r="4" fill="#fff" stroke="${O}" stroke-width="2"/>`
+};
+const ACC_TYPES = Object.keys(ACC);
+const ACC_COLORS = ['#ff6f91', '#5bb7f0', '#8a6fd1', '#4fb36a', '#ff9f1c'];
+
+const svgCache = {}, imgCache = {};
+function artUri(name, palIdx = 0, acc = null) {
+  const key = name + ':' + palIdx + ':' + (acc ? acc.type + acc.color : '');
+  if (svgCache[key]) return svgCache[key];
+  const A = ART[name], pal = A.pals[palIdx % A.pals.length];
+  let inner = A.svg(pal);
+  if (acc && A.anchor) inner += `<g transform="translate(${A.anchor.x} ${A.anchor.y}) rotate(${A.anchor.r || 0})">${ACC[acc.type](acc.color)}</g>`;
+  return (svgCache[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${inner}</svg>`));
+}
+function artImg(name, palIdx = 0, acc = null) {
+  const uri = artUri(name, palIdx, acc);
+  if (!imgCache[uri]) { const im = new Image(); im.src = uri; imgCache[uri] = im; }
+  return imgCache[uri];
+}
+const IMG = { star: artImg('star'), key: artImg('key'), lock: artImg('lock') };
+
 const ICON = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  back2: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-7 7 7 7M19 5l-7 7 7 7"/></svg>',
+  fwd2: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l7 7-7 7M5 5l7 7-7 7"/></svg>',
   hint: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z" fill="#ffd23f"/></svg>',
   restart: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
   soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#ffd23f"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
@@ -371,50 +511,114 @@ const ICON = {
   starOn: '<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7.5.6-5.7 4.9 1.8 7.3L12 17.9 5.4 21.8l1.8-7.3L1.5 9.6 9 9z" fill="#ffd23f" stroke="#3a2e4a" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   starOff: '<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7.5.6-5.7 4.9 1.8 7.3L12 17.9 5.4 21.8l1.8-7.3L1.5 9.6 9 9z" fill="#ece8f2" stroke="#c9c2d6" stroke-width="1.6" stroke-linejoin="round"/></svg>'
 };
-const dataUri = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-const IMG = {};
-for (const k in SVG) { const im = new Image(); im.src = dataUri(SVG[k]); IMG[k] = im; }
 
 /* =========================================================
-   Worlds & stages  (sizes are [cols, rows], portrait first)
+   Korean particles (을/를, 이/가, 으로/로)
    ========================================================= */
+function josa(word, pair) {
+  const code = word.charCodeAt(word.length - 1) - 0xAC00;
+  const fin = code >= 0 && code <= 11171 ? code % 28 : 0;
+  if (pair === '로') return fin && fin !== 8 ? '으로' : '로';
+  const [withFin, noFin] = pair.split('/');
+  return fin ? withFin : noFin;
+}
+const J = (w, p) => w + josa(w, p);
+
+/* =========================================================
+   Worlds. Each stage = world + number → seed → maze & look.
+   ========================================================= */
+const STAGES_PER_WORLD = 1000;
+const PAGE = 30;
 const WORLDS = [
-  { name: '꽃밭', age: '3살', hero: 'bunny', goal: 'carrot', heroName: '토끼', goalName: '당근', hello: '토끼를 당근까지 데려가요!', found: '토끼가 당근을 찾았어요.',
-    desc: '토끼를 손가락으로 쭉 끌어서 당근까지 데려다 주세요.',
-    sizes: [[2,3],[3,3],[3,3],[3,4],[4,4],[4,5]], stars: false, key: false, fog: false, dpad: false,
-    speed: 190, wall: .27, autoHint: 6000,
-    t: { bg1: '#c9ecff', bg2: '#e4f7d2', ground: '#fbfff0', tile: '#f0f9dc', wall: '#5fc274', wallDark: '#3f9a55', trail: '#ff9fbd', accent: '#4fb36a', card: '#dff5cf', edge: '#9ad49f' } },
-  { name: '숲속', age: '4~5살', hero: 'bear', goal: 'honey', heroName: '곰돌이', goalName: '꿀단지', hello: '곰돌이를 꿀단지까지 데려가요!', found: '곰돌이가 꿀단지를 찾았어요.',
-    desc: '곰돌이가 꿀단지를 찾아 숲길을 걸어요. 막힌 길이 조금 생겨요.',
-    sizes: [[4,5],[5,5],[5,6],[6,6],[6,7],[7,7]], stars: false, key: false, fog: false, dpad: false,
-    speed: 160, wall: .22, autoHint: 9000,
-    t: { bg1: '#d6f0c8', bg2: '#fff1c9', ground: '#fffaf0', tile: '#f7efdc', wall: '#7a9e4f', wallDark: '#5a7a35', trail: '#ffb347', accent: '#7a9e4f', card: '#f3eccd', edge: '#cdbb7e' } },
-  { name: '바닷가', age: '6~7살', hero: 'cat', goal: 'fish', heroName: '고양이', goalName: '물고기', hello: '별을 모으며 물고기를 찾아요!',
-    desc: '고양이가 물고기를 찾아요. 가는 길에 숨은 별 3개도 모아 봐요!',
-    sizes: [[7,8],[8,8],[8,9],[9,10],[10,10],[10,11]], stars: true, key: false, fog: false, dpad: true,
-    speed: 130, wall: .17, autoHint: 0,
-    t: { bg1: '#aee7ff', bg2: '#fff0c2', ground: '#fff8e1', tile: '#fdf0cf', wall: '#3aa6d9', wallDark: '#25799f', trail: '#ff8f6b', accent: '#2f98cc', card: '#d4efff', edge: '#8cc9e8' } },
-  { name: '눈나라', age: '8~9살', hero: 'penguin', goal: 'igloo', heroName: '펭귄', goalName: '이글루', hello: '열쇠를 찾고 이글루로 가요!',
-    desc: '이글루 문이 잠겨 있어요. 열쇠를 먼저 찾고, 별도 모아요.',
-    sizes: [[11,12],[12,13],[12,14],[13,15],[14,15],[15,16]], stars: true, key: true, fog: false, dpad: true,
-    speed: 110, wall: .15, autoHint: 0,
-    t: { bg1: '#dceeff', bg2: '#f7fbff', ground: '#ffffff', tile: '#eef6fd', wall: '#7aa7d6', wallDark: '#4f7fb3', trail: '#ff6f91', accent: '#4f7fb3', card: '#e8f2ff', edge: '#a9c6e6' } },
-  { name: '우주', age: '10살', hero: 'puppy', goal: 'rocket', heroName: '우주 강아지', goalName: '로켓', hello: '열쇠를 찾고 로켓으로 가요!',
-    desc: '깜깜한 우주에서는 주변만 보여요. 열쇠와 별을 찾고 로켓으로 돌아가요.',
-    sizes: [[14,16],[15,17],[16,18],[17,19],[18,20],[19,22]], stars: true, key: true, fog: true, dpad: true,
-    speed: 95, wall: .14, autoHint: 0,
-    t: { bg1: '#2b2a5c', bg2: '#5b3f8c', ground: '#f6f2ff', tile: '#ebe4fb', wall: '#8a6fd1', wallDark: '#5d47a3', trail: '#ffd23f', accent: '#8a6fd1', card: '#e4dcfa', edge: '#b3a1e6', title: '#ffffff' } }
+  { name: '꽃밭', age: '3살', desc: '친구를 손가락으로 쭉 끌어서 데려다 주세요.',
+    heroes: [{ art: 'bunny', name: '토끼' }, { art: 'chick', name: '병아리' }],
+    goals: [{ art: 'carrot', name: '당근' }, { art: 'strawberry', name: '딸기' }],
+    min: [2, 3], max: [5, 6], stars: false, key: false, fog: false, dpad: false, prim: 0, braid: 0,
+    speed: 190, wall: .27, autoHint: 6000, deco: 'flower',
+    t: { bg1: '#c9ecff', bg2: '#e4f7d2', trail: '#ff9fbd', accent: '#4fb36a', card: '#dff5cf', edge: '#9ad49f',
+      walls: [['#5fc274', '#3f9a55'], ['#ff8fb1', '#e0668d'], ['#f2b33d', '#c98a1a']], grounds: [['#fbfff0', '#f0f9dc'], ['#fff7fb', '#ffe9f2']] } },
+  { name: '숲속', age: '4~5살', desc: '숲길을 따라 맛있는 걸 찾아가요. 막힌 길이 조금 생겨요.',
+    heroes: [{ art: 'bear', name: '곰돌이' }, { art: 'hedgehog', name: '고슴도치' }],
+    goals: [{ art: 'honey', name: '꿀단지' }, { art: 'acorn', name: '도토리' }],
+    min: [4, 5], max: [8, 9], stars: false, key: false, fog: false, dpad: false, prim: .3, braid: 0,
+    speed: 160, wall: .22, autoHint: 9000, deco: 'forest',
+    t: { bg1: '#d6f0c8', bg2: '#fff1c9', trail: '#ffb347', accent: '#7a9e4f', card: '#f3eccd', edge: '#cdbb7e',
+      walls: [['#7a9e4f', '#5a7a35'], ['#a8744a', '#7d5230'], ['#4f9e7a', '#357a5a']], grounds: [['#fffaf0', '#f7efdc'], ['#f6fbea', '#e9f3d6']] } },
+  { name: '바닷가', age: '6~7살', desc: '가는 길에 숨은 별 3개도 모아 봐요!',
+    heroes: [{ art: 'cat', name: '고양이' }, { art: 'crab', name: '꽃게' }],
+    goals: [{ art: 'fish', name: '물고기' }, { art: 'shell', name: '조개' }],
+    min: [7, 8], max: [11, 12], stars: true, key: false, fog: false, dpad: true, prim: .4, braid: 0,
+    speed: 130, wall: .17, autoHint: 0, deco: 'sea',
+    t: { bg1: '#aee7ff', bg2: '#fff0c2', trail: '#ff8f6b', accent: '#2f98cc', card: '#d4efff', edge: '#8cc9e8',
+      walls: [['#3aa6d9', '#25799f'], ['#2fb5a5', '#1f8a7d'], ['#ff8f6b', '#d9654a']], grounds: [['#fff8e1', '#fdf0cf'], ['#f2fbff', '#e1f3fc']] } },
+  { name: '눈나라', age: '8~9살', desc: '도착지가 잠겨 있어요. 열쇠를 먼저 찾고, 별도 모아요.',
+    heroes: [{ art: 'penguin', name: '펭귄' }, { art: 'bear', name: '북극곰', pals: [{ fur: '#ffffff', light: '#eef3f7', ear: '#dfe8f0' }] }],
+    goals: [{ art: 'igloo', name: '이글루' }, { art: 'snowman', name: '눈사람' }],
+    min: [10, 11], max: [15, 16], stars: true, key: true, fog: false, dpad: true, prim: .5, braid: .08,
+    speed: 110, wall: .15, autoHint: 0, deco: 'snow',
+    t: { bg1: '#dceeff', bg2: '#f7fbff', trail: '#ff6f91', accent: '#4f7fb3', card: '#e8f2ff', edge: '#a9c6e6',
+      walls: [['#7aa7d6', '#4f7fb3'], ['#9a8fd6', '#6c61ad'], ['#6cc0d6', '#3f93ab']], grounds: [['#ffffff', '#eef6fd'], ['#fbfcff', '#f0eefb']] } },
+  { name: '우주', age: '10살', desc: '깜깜한 우주에서는 주변만 보여요. 열쇠와 별을 찾고 목적지로 가요.',
+    heroes: [{ art: 'puppy', name: '우주 강아지' }, { art: 'alien', name: '외계인' }],
+    goals: [{ art: 'rocket', name: '로켓' }, { art: 'planet', name: '행성' }],
+    min: [13, 15], max: [19, 22], stars: true, key: true, fog: true, dpad: true, prim: .5, braid: .12,
+    speed: 95, wall: .14, autoHint: 0, deco: 'space',
+    t: { bg1: '#2b2a5c', bg2: '#5b3f8c', trail: '#ffd23f', accent: '#8a6fd1', card: '#e4dcfa', edge: '#b3a1e6', title: '#ffffff',
+      walls: [['#8a6fd1', '#5d47a3'], ['#e06fb0', '#b04683'], ['#4fb3c9', '#2f8aa0']], grounds: [['#f6f2ff', '#ebe4fb'], ['#f2f7ff', '#e3ecfb']] } }
 ];
-const STAGES_PER_WORLD = 6;
+
+/* ---------- seeded randomness ---------- */
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) {
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const pick = (arr, r) => arr[(r() * arr.length) | 0];
+function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const stageSeed = (w, s) => hash(`maze-on:${w}:${s}`);
+
+/* what a stage looks like: cheap, so stage buttons can show the hero */
+function look(w, s) {
+  const WD = WORLDS[w], r = rng(stageSeed(w, s) ^ 0x5bd1e995);
+  const hi = (r() * WD.heroes.length) | 0, H = WD.heroes[hi];
+  const heroPals = H.pals || ART[H.art].pals;
+  const hp = (r() * heroPals.length) | 0;
+  const acc = ART[H.art].anchor && r() < .55 ? { type: pick(ACC_TYPES, r), color: pick(ACC_COLORS, r) } : null;
+  const gi = (r() * WD.goals.length) | 0, Gl = WD.goals[gi];
+  const gp = (r() * ART[Gl.art].pals.length) | 0;
+  const L = {
+    hero: H, goal: Gl,
+    wall: pick(WD.t.walls, r), ground: pick(WD.t.grounds, r),
+    pattern: (r() * 3) | 0, pebble: r() < .35, decoSeed: (r() * 1e9) | 0
+  };
+  if (H.pals) { ART['_' + H.name] = ART['_' + H.name] || Object.assign({}, ART[H.art], { pals: H.pals }); L.heroArt = '_' + H.name; }
+  else L.heroArt = H.art;
+  L.heroImg = () => artImg(L.heroArt, hp, acc);
+  L.heroUri = () => artUri(L.heroArt, hp, acc);
+  L.goalImg = () => artImg(Gl.art, gp);
+  return L;
+}
+/* how big a stage is: ramps up over the first 50, then varies, every 10th is a big one */
+function stageSize(w, s, r) {
+  const WD = WORLDS[w];
+  let t = s < 50 ? s / 50 : .5 + .5 * r();
+  if (s >= 9 && s % 10 === 9) t = Math.min(1, t + .35);
+  let cols = Math.round(WD.min[0] + (WD.max[0] - WD.min[0]) * t);
+  let rows = Math.round(WD.min[1] + (WD.max[1] - WD.min[1]) * t);
+  if (s >= 3 && r() < .5) cols += r() < .5 ? -1 : 1;
+  return [Math.max(WD.min[0], cols), Math.max(WD.min[1], rows)];
+}
 
 /* =========================================================
    Save data (per-browser convenience only)
    ========================================================= */
-const SAVE_KEY = 'mazeon-v1';
-let save = { stars: {}, sound: true };
+const SAVE_KEY = 'mazeon-v2';
+let save = { stars: {}, best: {}, sound: true, unlockAll: false };
 try { const raw = localStorage.getItem(SAVE_KEY); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const starsOf = (w, s) => save.stars[w + '-' + s] || 0;
+const bestOf = (w) => save.best[w] ?? -1;
+const isOpenStage = (w, s) => save.unlockAll || s <= bestOf(w) + 1;
+function clearedCount(w) { let n = 0; for (const k in save.stars) if (k.startsWith(w + '-')) n++; return n; }
 
 /* =========================================================
    Sound (WebAudio, starts after first touch)
@@ -449,41 +653,62 @@ const SFX = {
 };
 
 /* =========================================================
-   Maze generation (seeded recursive backtracker)
+   Maze generation
    ========================================================= */
 const N = 1, E = 2, S = 4, W = 8;
+const DIRS = [N, E, S, W];
 const DXY = { 1: [0, -1], 2: [1, 0], 4: [0, 1], 8: [-1, 0] };
 const OPP = { 1: 4, 2: 8, 4: 1, 8: 2 };
-function rng(seed) {
-  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function nb(cols, rows, cell, d) {
+  const c = cell % cols + DXY[d][0], y = ((cell / cols) | 0) + DXY[d][1];
+  return c >= 0 && y >= 0 && c < cols && y < rows ? y * cols + c : -1;
 }
-function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function makeMaze(cols, rows, r) {
-  const walls = new Uint8Array(cols * rows).fill(15);
-  const seen = new Uint8Array(cols * rows);
-  const stack = [[0, 0]]; seen[0] = 1;
+// long winding corridors
+function makeBacktracker(cols, rows, r) {
+  const walls = new Uint8Array(cols * rows).fill(15), seen = new Uint8Array(cols * rows);
+  const startCell = (r() * cols * rows) | 0, stack = [startCell]; seen[startCell] = 1;
   while (stack.length) {
-    const [c, y] = stack[stack.length - 1];
-    const opts = shuffle([N, E, S, W], r).filter(d => {
-      const nc = c + DXY[d][0], ny = y + DXY[d][1];
-      return nc >= 0 && ny >= 0 && nc < cols && ny < rows && !seen[ny * cols + nc];
-    });
+    const cur = stack[stack.length - 1];
+    const opts = shuffle(DIRS.slice(), r).filter(d => { const n = nb(cols, rows, cur, d); return n >= 0 && !seen[n]; });
     if (!opts.length) { stack.pop(); continue; }
-    const d = opts[0], nc = c + DXY[d][0], ny = y + DXY[d][1];
-    walls[y * cols + c] &= ~d; walls[ny * cols + nc] &= ~OPP[d];
-    seen[ny * cols + nc] = 1; stack.push([nc, ny]);
+    const d = opts[0], n = nb(cols, rows, cur, d);
+    walls[cur] &= ~d; walls[n] &= ~OPP[d]; seen[n] = 1; stack.push(n);
   }
   return walls;
+}
+// many short branches
+function makePrim(cols, rows, r) {
+  const walls = new Uint8Array(cols * rows).fill(15), inM = new Uint8Array(cols * rows), edges = [];
+  const add = (cell) => { inM[cell] = 1; for (const d of DIRS) { const n = nb(cols, rows, cell, d); if (n >= 0 && !inM[n]) edges.push([cell, d]); } };
+  add((r() * cols * rows) | 0);
+  while (edges.length) {
+    const i = (r() * edges.length) | 0, [cell, d] = edges[i];
+    edges[i] = edges[edges.length - 1]; edges.pop();
+    const n = nb(cols, rows, cell, d);
+    if (inM[n]) continue;
+    walls[cell] &= ~d; walls[n] &= ~OPP[d]; add(n);
+  }
+  return walls;
+}
+// open up some dead ends to make loops
+function braid(walls, cols, rows, frac, r) {
+  for (let i = 0; i < walls.length; i++) {
+    if (DIRS.filter(d => walls[i] & d).length !== 3 || r() >= frac) continue;
+    const opts = DIRS.filter(d => (walls[i] & d) && nb(cols, rows, i, d) >= 0);
+    if (!opts.length) continue;
+    const d = pick(opts, r), n = nb(cols, rows, i, d);
+    walls[i] &= ~d; walls[n] &= ~OPP[d];
+  }
 }
 function bfs(g, from) {
   const n = g.cols * g.rows, dist = new Int32Array(n).fill(-1), prev = new Int32Array(n).fill(-1);
   const q = [from]; dist[from] = 0;
   for (let i = 0; i < q.length; i++) {
-    const cur = q[i], c = cur % g.cols, y = (cur / g.cols) | 0;
-    for (const d of [N, E, S, W]) {
+    const cur = q[i];
+    for (const d of DIRS) {
       if (g.walls[cur] & d) continue;
-      const nx = (y + DXY[d][1]) * g.cols + c + DXY[d][0];
-      if (dist[nx] < 0) { dist[nx] = dist[cur] + 1; prev[nx] = cur; q.push(nx); }
+      const nx = nb(g.cols, g.rows, cur, d);
+      if (nx >= 0 && dist[nx] < 0) { dist[nx] = dist[cur] + 1; prev[nx] = cur; q.push(nx); }
     }
   }
   return { dist, prev };
@@ -495,87 +720,160 @@ function pathTo(g, from, to) {
 }
 
 /* =========================================================
+   Decorations (canvas doodles per world)
+   ========================================================= */
+const TAU = Math.PI * 2;
+const DECO = {
+  flower(c, x, y, z, r) {
+    const col = pick(['#ff9fbd', '#ffd23f', '#ffffff', '#b9a6ff', '#ffb36b'], r), rot = r() * TAU;
+    c.fillStyle = col;
+    for (let k = 0; k < 5; k++) { const a = rot + k * TAU / 5; c.beginPath(); c.arc(x + Math.cos(a) * z * .28, y + Math.sin(a) * z * .28, z * .22, 0, TAU); c.fill(); }
+    c.fillStyle = col === '#ffd23f' ? '#ff8a2a' : '#ffd23f'; c.beginPath(); c.arc(x, y, z * .15, 0, TAU); c.fill();
+  },
+  forest(c, x, y, z, r) {
+    if (r() < .55) {
+      const a = r() * TAU; c.fillStyle = pick(['#8cc26b', '#6aa84f', '#f2b33d', '#e88a4a'], r);
+      c.beginPath(); c.ellipse(x, y, z * .45, z * .22, a, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,.15)'; c.lineWidth = z * .05; c.beginPath(); c.moveTo(x - Math.cos(a) * z * .4, y - Math.sin(a) * z * .4); c.lineTo(x + Math.cos(a) * z * .4, y + Math.sin(a) * z * .4); c.stroke();
+    } else {
+      c.fillStyle = '#fbe9cf'; c.fillRect(x - z * .1, y - z * .05, z * .2, z * .35);
+      c.fillStyle = pick(['#ff6b5b', '#e88a4a', '#c98652'], r); c.beginPath(); c.arc(x, y, z * .32, Math.PI, 0); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(x - z * .12, y - z * .14, z * .06, 0, TAU); c.arc(x + z * .12, y - z * .1, z * .05, 0, TAU); c.fill();
+    }
+  },
+  sea(c, x, y, z, r) {
+    if (r() < .5) {
+      c.strokeStyle = '#7cc8f5'; c.lineWidth = z * .08; c.beginPath(); c.arc(x, y, z * .3, 0, TAU); c.stroke();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - z * .1, y - z * .1, z * .07, 0, TAU); c.fill();
+    } else {
+      c.fillStyle = pick(['#ffb36b', '#ff8fb1', '#ffd23f'], r); const rot = r() * TAU;
+      c.beginPath();
+      for (let k = 0; k < 10; k++) { const a = rot + k * TAU / 10, R = k % 2 ? z * .16 : z * .42; c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); }
+      c.closePath(); c.fill();
+    }
+  },
+  snow(c, x, y, z, r) {
+    c.strokeStyle = pick(['#a9cbe3', '#bcd9f0', '#c9c2ec'], r); c.lineWidth = z * .08; c.lineCap = 'round';
+    const rot = r() * TAU; c.beginPath();
+    for (let k = 0; k < 3; k++) { const a = rot + k * Math.PI / 3; c.moveTo(x - Math.cos(a) * z * .4, y - Math.sin(a) * z * .4); c.lineTo(x + Math.cos(a) * z * .4, y + Math.sin(a) * z * .4); }
+    c.stroke();
+  },
+  space(c, x, y, z, r) {
+    if (r() < .75) {
+      c.fillStyle = pick(['#ffd23f', '#ffffff', '#b9a6ff', '#9fd8ff'], r); const R = z * .45;
+      c.beginPath(); c.moveTo(x, y - R); c.quadraticCurveTo(x, y, x + R, y); c.quadraticCurveTo(x, y, x, y + R); c.quadraticCurveTo(x, y, x - R, y); c.quadraticCurveTo(x, y, x, y - R); c.fill();
+    } else {
+      c.fillStyle = pick(['#ffb36b', '#8fd3ff', '#c9a8ff'], r); c.beginPath(); c.arc(x, y, z * .25, 0, TAU); c.fill();
+      c.strokeStyle = '#ffd23f'; c.lineWidth = z * .06; c.beginPath(); c.ellipse(x, y, z * .45, z * .12, -.3, 0, TAU); c.stroke();
+    }
+  }
+};
+
+/* =========================================================
    Screens
    ========================================================= */
 const $ = (s) => document.querySelector(s);
 const screens = ['home', 'stages', 'game'];
-let current = 'home', curWorld = 0;
-function show(id) {
-  current = id;
-  for (const s of screens) $('#' + s).hidden = s !== id;
-}
+let current = 'home', curWorld = 0, curPage = 0;
+function show(id) { current = id; for (const s of screens) $('#' + s).hidden = s !== id; }
 function applyTheme(w) {
   const t = WORLDS[w].t, st = document.documentElement.style;
-  st.setProperty('--world-bg1', t.bg1); st.setProperty('--world-bg2', t.bg2); st.setProperty('--world-accent', t.accent); st.setProperty('--world-title', t.title || '#3a2e4a');
+  st.setProperty('--world-bg1', t.bg1); st.setProperty('--world-bg2', t.bg2); st.setProperty('--world-accent', t.accent);
+  st.setProperty('--world-title', t.title || '#3a2e4a');
 }
-function resetTheme() {
-  const st = document.documentElement.style;
-  ['--world-bg1', '--world-bg2', '--world-accent', '--world-title'].forEach(p => st.removeProperty(p));
-}
+function resetTheme() { const st = document.documentElement.style; ['--world-bg1', '--world-bg2', '--world-accent', '--world-title'].forEach(p => st.removeProperty(p)); }
 const starRow = (n, total = 3) => Array.from({ length: total }, (_, i) => i < n ? ICON.starOn : ICON.starOff).join('');
 
 function renderHome() {
   resetTheme();
-  $('#hero-pic').src = IMG.bunny.src;
+  // a different pair of friends greets you each visit
+  const r = rng((Date.now() / 1000) | 0);
+  const a = look((r() * 5) | 0, (r() * 999) | 0), b = look((r() * 5) | 0, (r() * 999) | 0);
+  $('#hero-pics').innerHTML = `<img src="${a.heroUri()}" alt=""><img src="${b.heroUri()}" alt="">`;
   const list = $('#world-list'); list.innerHTML = '';
   WORLDS.forEach((w, i) => {
-    let got = 0; for (let s = 0; s < STAGES_PER_WORLD; s++) got += starsOf(i, s);
     const b = document.createElement('button');
     b.className = 'world-card';
     b.style.setProperty('--card-bg', w.t.card); b.style.setProperty('--card-edge', w.t.edge);
-    b.innerHTML = `<div class="pics"><img src="${IMG[w.hero].src}" alt=""><img src="${IMG[w.goal].src}" alt=""></div>
+    b.innerHTML = `<div class="pics"><img src="${artUri(w.heroes[0].art)}" alt=""><img src="${artUri(w.goals[0].art)}" alt=""></div>
       <div><span class="age">${w.age}</span><div class="name">${w.name}</div>
-      <div class="desc">${w.heroName} → ${w.goalName}</div>
-      <div class="prog">★ ${got} / ${STAGES_PER_WORLD * 3}</div></div>`;
+      <div class="desc">${w.heroes.map(h => h.name).join(', ')}</div>
+      <div class="prog">${clearedCount(i).toLocaleString()} / ${STAGES_PER_WORLD.toLocaleString()}단계</div></div>`;
     b.onclick = () => { SFX.tap(); openWorld(i); };
     list.appendChild(b);
   });
   show('home');
 }
-function openWorld(w) {
+function nextStage(w) { return Math.min(bestOf(w) + 1, STAGES_PER_WORLD - 1); }
+function openWorld(w, page) {
   curWorld = w; applyTheme(w);
-  const W_ = WORLDS[w];
-  $('#stages-title').textContent = `${W_.name} · ${W_.age}`;
-  $('#stages-pic').src = IMG[W_.hero].src;
-  $('#stages-desc').textContent = W_.desc;
-  const grid = $('#stage-grid'); grid.innerHTML = '';
-  W_.sizes.forEach(([c, r], s) => {
-    const b = document.createElement('button'); b.className = 'stage-btn';
-    b.setAttribute('aria-label', `${s + 1}단계`);
-    b.innerHTML = `<span class="num">${s + 1}</span><span class="stars-row">${starRow(starsOf(w, s))}</span><span class="size">${c}×${r}</span>`;
-    b.onclick = () => { SFX.tap(); startStage(w, s); };
-    grid.appendChild(b);
-  });
+  const WD = WORLDS[w];
+  $('#stages-title').textContent = `${WD.name} · ${WD.age}`;
+  $('#stages-pic').src = artUri(WD.heroes[0].art);
+  $('#stages-desc').textContent = WD.desc;
+  const nx = nextStage(w);
+  $('#btn-continue').textContent = bestOf(w) < 0 ? '1단계부터 시작!' : `이어서 하기 · ${nx + 1}단계`;
+  $('#btn-continue').onclick = () => { SFX.tap(); startStage(w, nx); };
+  $('#unlock-all').checked = !!save.unlockAll;
+  curPage = page ?? Math.floor(nx / PAGE);
+  renderStageGrid();
   show('stages');
 }
+const PAGES = Math.ceil(STAGES_PER_WORLD / PAGE);
+function renderStageGrid() {
+  const w = curWorld, from = curPage * PAGE, to = Math.min(from + PAGE, STAGES_PER_WORLD), nx = nextStage(w);
+  $('#pg-label').textContent = `${from + 1} ~ ${to}`;
+  $('#pg-prev').disabled = $('#pg-first').disabled = curPage === 0;
+  $('#pg-next').disabled = $('#pg-last').disabled = curPage === PAGES - 1;
+  const grid = $('#stage-grid'); grid.innerHTML = '';
+  for (let s = from; s < to; s++) {
+    const open = isOpenStage(w, s), L = look(w, s);
+    const b = document.createElement('button');
+    b.className = 'stage-btn' + (open ? '' : ' locked') + (s === nx && !starsOf(w, s) ? ' next' : '');
+    b.setAttribute('aria-label', `${s + 1}단계${open ? '' : ' (잠김)'}`);
+    b.innerHTML = `<img class="face" src="${L.heroUri()}" alt=""><span class="num">${s + 1}</span><span class="stars-row">${starRow(starsOf(w, s))}</span>` +
+      (open ? '' : `<img class="lock" src="${artUri('lock')}" alt="">`);
+    b.onclick = () => { if (!open) { SFX.locked(); return; } SFX.tap(); startStage(w, s); };
+    grid.appendChild(b);
+  }
+}
+const goPage = (p) => { curPage = Math.max(0, Math.min(PAGES - 1, p)); SFX.tap(); renderStageGrid(); };
+$('#pg-first').onclick = () => goPage(curPage - 10);
+$('#pg-prev').onclick = () => goPage(curPage - 1);
+$('#pg-next').onclick = () => goPage(curPage + 1);
+$('#pg-last').onclick = () => goPage(curPage + 10);
+$('#unlock-all').onchange = (e) => { save.unlockAll = e.target.checked; persist(); renderStageGrid(); };
 
 /* =========================================================
    Game state
    ========================================================= */
-const canvas = $('#board'), ctx = canvas.getContext('2d');
+const canvas = $('#board'), ctx = canvas.getContext('2d'), decorCanvas = $('#decor');
 let G = null;
 let staticLayer = null, fogLayer = null;
 
 function startStage(w, s) {
-  const WD = WORLDS[w];
-  applyTheme(w);
+  const WD = WORLDS[w], L = look(w, s);
+  curWorld = w; applyTheme(w);
   show('game');
   $('#win').hidden = true;
   $('#game-title').textContent = `${WD.name} ${s + 1}단계`;
   $('#dpad').hidden = !WD.dpad;
-  let [cols, rows] = WD.sizes[s];
+  const r = rng(stageSeed(w, s));
+  let [cols, rows] = stageSize(w, s, r);
   const wr = $('#board-wrap').getBoundingClientRect();
   if (wr.width > wr.height * 1.1 && rows > cols) [cols, rows] = [rows, cols];
-  const r = rng(1000 + w * 97 + s * 13 + cols * 7 + rows);
-  const walls = makeMaze(cols, rows, r);
-  const g = { w, s, WD, cols, rows, walls };
-  const start = 0, goal = cols * rows - 1;
-  const solution = new Set(pathTo(g, start, goal));
+  const walls = r() < WD.prim ? makePrim(cols, rows, r) : makeBacktracker(cols, rows, r);
+  if (WD.braid) braid(walls, cols, rows, WD.braid, r);
+  const g = { w, s, WD, L, cols, rows, walls };
+  const corners = [0, cols - 1, (rows - 1) * cols, cols * rows - 1];
+  const start = pick(corners, r);
   const fromStart = bfs(g, start).dist;
+  let goal = start;
+  for (let i = 0; i < fromStart.length; i++) if (fromStart[i] > fromStart[goal]) goal = i;
+  const solution = new Set(pathTo(g, start, goal));
   const deadEnds = [];
   for (let i = 0; i < walls.length; i++) {
-    const open = 4 - [N, E, S, W].filter(d => walls[i] & d).length;
-    if (open === 1 && i !== start && i !== goal) deadEnds.push(i);
+    if (DIRS.filter(d => walls[i] & d).length === 3 && i !== start && i !== goal) deadEnds.push(i);
   }
   const offPath = deadEnds.filter(i => !solution.has(i));
   let key = null;
@@ -590,7 +888,6 @@ function startStage(w, s) {
       const extra = shuffle([...Array(walls.length).keys()].filter(i => i !== start && i !== goal && i !== key && !pool.includes(i)), r);
       pool = pool.concat(extra);
     }
-    // spread stars out: greedy pick far from each other
     const picks = [pool[0]];
     while (picks.length < 3 && picks.length < pool.length) {
       let best = -1, bestD = -1;
@@ -604,14 +901,16 @@ function startStage(w, s) {
     stars = picks.map(i => ({ i, got: false }));
   }
   G = Object.assign(g, {
-    pos: start, qpos: start, q: [], anim: null, goal, key, keyGot: !WD.key, stars,
+    start, pos: start, qpos: start, q: [], anim: null, goal, key, keyGot: !WD.key, stars,
+    heroImg: L.heroImg(), goalImg: L.goalImg(),
     visited: new Uint8Array(cols * rows), trail: [start], won: false,
     hintUntil: 0, lastInput: performance.now(), shakeUntil: 0, goalShakeUntil: 0, parts: [], steps: 0
   });
   G.visited[start] = 1;
   renderChips();
   layout();
-  bubble(WD.hello, 3200);
+  const hn = L.hero.name, gn = L.goal.name;
+  bubble(WD.key ? `열쇠를 찾고 ${J(gn, '로')} 가요!` : WD.stars ? `별을 모으며 ${J(gn, '을/를')} 찾아요!` : `${J(hn, '을/를')} ${gn}까지 데려가요!`, 3200);
   updateHintBtn();
 }
 function renderChips() {
@@ -648,19 +947,41 @@ function layout() {
   staticLayer.width = canvas.width; staticLayer.height = canvas.height;
   drawStatic(staticLayer.getContext('2d'), dpr);
   if (G.WD.fog) { fogLayer = document.createElement('canvas'); fogLayer.width = canvas.width; fogLayer.height = canvas.height; }
+  drawDecor(wrap, dpr);
+}
+function drawDecor(wrap, dpr) {
+  decorCanvas.width = Math.round(wrap.width * dpr); decorCanvas.height = Math.round(wrap.height * dpr);
+  const c = decorCanvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const r = rng(G.L.decoSeed + 7), draw = DECO[G.WD.deco];
+  c.globalAlpha = G.WD.fog ? .85 : .55;
+  const n = Math.round(wrap.width * wrap.height / 9000);
+  for (let i = 0; i < n; i++) draw(c, r() * wrap.width, r() * wrap.height, 16 + r() * 22, r);
 }
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function drawStatic(c, dpr) {
-  const { s, m, cols, rows, walls, WD } = G, t = WD.t;
+  const { s, m, cols, rows, walls, L } = G;
+  const [ground, tile] = L.ground, [wall, wallDark] = L.wall;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.fillStyle = t.ground; roundRect(c, 0, 0, G.cw, G.ch, 22); c.fill();
+  c.fillStyle = ground; roundRect(c, 0, 0, G.cw, G.ch, 22); c.fill();
   c.translate(m, m);
-  // soft checker tiles so little ones can see each "step"
-  c.fillStyle = t.tile;
+  // floor pattern so little ones can see each "step"
+  c.fillStyle = tile;
   const ins = s * .08;
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    if ((x + y) % 2) continue;
-    roundRect(c, x * s + ins, y * s + ins, s - ins * 2, s - ins * 2, s * .18); c.fill();
+    if (L.pattern === 0) { if ((x + y) % 2) continue; roundRect(c, x * s + ins, y * s + ins, s - ins * 2, s - ins * 2, s * .18); c.fill(); }
+    else if (L.pattern === 1) { c.beginPath(); c.arc((x + .5) * s, (y + .5) * s, s * .14, 0, TAU); c.fill(); }
+    else if (y % 2 === 0) { c.fillRect(x * s, y * s + ins, s, s - ins * 2); }
+  }
+  // little doodles on some floor tiles
+  if (s >= 20) {
+    const r = rng(L.decoSeed), busy = new Set([G.start, G.goal, G.key, ...G.stars.map(st => st.i)]);
+    c.globalAlpha = .6;
+    for (let i = 0; i < cols * rows; i++) {
+      if (r() > .14 || busy.has(i)) continue;
+      const corner = r() < .5 ? .25 : .75;
+      DECO[G.WD.deco](c, (i % cols + corner) * s, (((i / cols) | 0) + 1 - corner) * s, s * .3, r);
+    }
+    c.globalAlpha = 1;
   }
   const segs = [];
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
@@ -670,19 +991,24 @@ function drawStatic(c, dpr) {
     if (y === rows - 1 && (w & S)) segs.push([x, y + 1, x + 1, y + 1]);
     if (x === cols - 1 && (w & E)) segs.push([x + 1, y, x + 1, y + 1]);
   }
-  const stroke = (color, off) => {
-    c.strokeStyle = color; c.lineWidth = G.wallW; c.lineCap = 'round';
+  const stroke = (color, off, lw = G.wallW) => {
+    c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round';
     c.beginPath();
     for (const [a, b, cc, d] of segs) { c.moveTo(a * s, b * s + off); c.lineTo(cc * s, d * s + off); }
     c.stroke();
   };
-  stroke(t.wallDark, Math.max(2, G.wallW * .35));
-  stroke(t.wall, 0);
-  // little highlight on hedges
-  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = Math.max(1, G.wallW * .25);
-  c.beginPath();
-  for (const [a, b, cc, d] of segs) { c.moveTo(a * s, b * s - G.wallW * .15); c.lineTo(cc * s, d * s - G.wallW * .15); }
-  c.stroke();
+  if (L.pebble) {
+    // round pebbles evenly spaced so they meet at every corner
+    const gap = s / Math.max(1, Math.round(s / (G.wallW * 1.1)));
+    c.setLineDash([0, gap]);
+    stroke(wallDark, Math.max(2, G.wallW * .3), G.wallW * 1.12);
+    stroke(wall, 0, G.wallW * 1.12);
+    c.setLineDash([]);
+  } else {
+    stroke(wallDark, Math.max(2, G.wallW * .35));
+    stroke(wall, 0);
+    stroke('rgba(255,255,255,.35)', -G.wallW * .15, Math.max(1, G.wallW * .25));
+  }
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -697,7 +1023,6 @@ function pushDir(d, fromKey) {
   if (fromKey && !G.q.length && !G.anim) { SFX.bump(); G.shakeUntil = performance.now() + 220; }
   return false;
 }
-// walk greedily from queued position toward a target cell (used by finger drag / tap)
 function walkToward(target) {
   if (!G || G.won) return;
   for (let guard = 0; guard < 4 && G.qpos !== target; guard++) {
@@ -735,7 +1060,6 @@ window.addEventListener('keydown', (e) => {
   const d = KEYMAP[e.key]; if (!d) return;
   e.preventDefault(); audio(); pushDir(d, true);
 });
-// d-pad with hold-to-repeat
 document.querySelectorAll('#dpad button').forEach(btn => {
   const d = +btn.dataset.dir; let timer = 0;
   btn.innerHTML = ICON.arrow({ 1: 0, 2: 90, 4: 180, 8: 270 }[d]);
@@ -757,7 +1081,7 @@ function arrive(cell) {
     if (!st.got && st.i === cell) { st.got = true; SFX.star(); burst(cx, cy, '#ffd23f', 16); renderChips(); const n = G.stars.filter(s => s.got).length; bubble(n === 3 ? '별을 다 모았어요!' : `별 ${n}개!`, 1300); }
   }
   if (G.key === cell && !G.keyGot) {
-    G.keyGot = true; SFX.key(); burst(cx, cy, '#ffd23f', 22); renderChips(); bubble(`열쇠를 찾았어요! ${G.WD.goalName} 문이 열렸어요`, 2200);
+    G.keyGot = true; SFX.key(); burst(cx, cy, '#ffd23f', 22); renderChips(); bubble(`열쇠를 찾았어요! 이제 ${J(G.L.goal.name, '로')} 가요`, 2200);
   }
   if (cell === G.goal) {
     if (!G.keyGot) { SFX.locked(); G.goalShakeUntil = performance.now() + 500; bubble('잠겨 있어요. 열쇠를 먼저 찾아요!', 2000); }
@@ -770,13 +1094,11 @@ function hintTarget() { return G.keyGot ? G.goal : G.key; }
 function showHint() {
   if (!G || G.won) return;
   G.hintUntil = performance.now() + 2600; G.hintPath = pathTo(G, G.pos, hintTarget());
-  // older kids: hint only shows the first stretch of the way
   if (G.w >= 2) G.hintPath = G.hintPath.slice(0, Math.max(4, Math.ceil(G.hintPath.length * .4)));
   SFX.tap();
 }
 function updateHintBtn() {
-  const b = $('#btn-hint');
-  b.classList.toggle('glow', !!(G && G.WD.autoHint && !G.won && performance.now() - G.lastInput > G.WD.autoHint));
+  $('#btn-hint').classList.toggle('glow', !!(G && G.WD.autoHint && !G.won && performance.now() - G.lastInput > G.WD.autoHint));
 }
 
 /* ---------- Win ---------- */
@@ -785,15 +1107,19 @@ function win() {
   const got = G.stars.filter(s => s.got).length;
   const rating = G.WD.stars ? Math.max(1, got) : 3;
   const k = G.w + '-' + G.s;
-  save.stars[k] = Math.max(save.stars[k] || 0, rating); persist();
+  save.stars[k] = Math.max(save.stars[k] || 0, rating);
+  save.best[G.w] = Math.max(bestOf(G.w), G.s);
+  persist();
   const cx = (G.goal % G.cols + .5) * G.s, cy = (((G.goal / G.cols) | 0) + .5) * G.s;
   burst(cx, cy, '#ff6f91', 26);
   setTimeout(() => {
     if (!G || !G.won) return;
-    $('#win-hero').src = IMG[G.WD.hero].src; $('#win-goal').src = IMG[G.WD.goal].src;
-    const lines = ['찾았다!', '최고예요!', '잘했어요!', '야호!'];
+    $('#win-hero').src = G.heroImg.src; $('#win-goal').src = G.goalImg.src;
+    const lines = ['찾았다!', '최고예요!', '잘했어요!', '야호!', '멋져요!'];
     $('#win-title').textContent = lines[(G.s + G.w) % lines.length];
-    $('#win-msg').textContent = G.WD.stars ? (got === 3 ? '별까지 모두 모았어요!' : `별 ${got}개를 모았어요. 다시 하면 더 모을 수 있어요.`) : G.WD.found;
+    $('#win-msg').textContent = G.WD.stars
+      ? (got === 3 ? '별까지 모두 모았어요!' : `별 ${got}개를 모았어요. 다시 하면 더 모을 수 있어요.`)
+      : `${J(G.L.hero.name, '이/가')} ${J(G.L.goal.name, '을/를')} 찾았어요.`;
     $('#win-stars').innerHTML = starRow(rating);
     const last = G.s === STAGES_PER_WORLD - 1, lastWorld = G.w === WORLDS.length - 1;
     $('#win-next').textContent = last ? (lastWorld ? '처음으로' : '다음 세상') : '다음';
@@ -813,7 +1139,7 @@ $('#win-next').onclick = () => {
 /* ---------- Particles ---------- */
 function burst(x, y, color, n) {
   for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2, v = (.6 + Math.random()) * G.s * .06;
+    const a = Math.random() * TAU, v = (.6 + Math.random()) * G.s * .06;
     G.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - G.s * .02, life: 1, color: Math.random() < .5 ? color : '#ffffff', r: G.s * (.05 + Math.random() * .06) });
   }
 }
@@ -837,9 +1163,9 @@ function confetti() {
    ========================================================= */
 const ease = (t) => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 function cellXY(cell) { return [(cell % G.cols + .5) * G.s, (((cell / G.cols) | 0) + .5) * G.s]; }
-function drawImg(name, x, y, size, rot = 0, alpha = 1) {
-  const im = IMG[name]; if (!im.complete || !im.naturalWidth) return;
-  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); if (rot) ctx.rotate(rot);
+function drawImg(im, x, y, size, rot = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
   ctx.drawImage(im, -size / 2, -size / 2, size, size); ctx.restore();
 }
 function update(now) {
@@ -853,7 +1179,6 @@ function update(now) {
     else { G.q = []; G.qpos = G.pos; }
   }
   if (!G.anim && !G.q.length) G.qpos = G.pos;
-  // toddler auto-hint after idling
   if (G.WD.autoHint && !G.won && now - G.lastInput > G.WD.autoHint && now > G.hintUntil + 4000) {
     G.hintUntil = now + 2600; G.hintPath = pathTo(G, G.pos, hintTarget());
   }
@@ -868,7 +1193,6 @@ function draw(now) {
   ctx.drawImage(staticLayer, 0, 0, G.cw, G.ch);
   ctx.translate(G.m, G.m);
 
-  // player position (interpolated)
   let [px, py] = cellXY(G.pos), hop = 0;
   if (G.anim) {
     const k = Math.min(1, (now - G.anim.start) / G.anim.dur), e = ease(k);
@@ -876,7 +1200,6 @@ function draw(now) {
     px = ax + (bx - ax) * e; py = ay + (by - ay) * e; hop = Math.sin(k * Math.PI) * s * .12;
   }
 
-  // trail of footsteps
   if (G.trail.length > 1) {
     ctx.save(); ctx.strokeStyle = t.trail; ctx.globalAlpha = .38; ctx.lineWidth = s * .2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -884,7 +1207,6 @@ function draw(now) {
     ctx.lineTo(px, py); ctx.stroke(); ctx.restore();
   }
 
-  // hint path
   if (now < G.hintUntil && G.hintPath && G.hintPath.length > 1) {
     const fade = Math.min(1, (G.hintUntil - now) / 500);
     ctx.save(); ctx.globalAlpha = .9 * fade; ctx.strokeStyle = '#ffc400'; ctx.lineWidth = s * .14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -893,24 +1215,20 @@ function draw(now) {
     ctx.restore();
   }
 
-  // stars & key
-  for (const st of G.stars) if (!st.got) { const [x, y] = cellXY(st.i); drawImg('star', x, y + Math.sin(now / 300 + st.i) * s * .05, s * .66, Math.sin(now / 500 + st.i) * .15); }
-  if (G.key != null && !G.keyGot) { const [x, y] = cellXY(G.key); drawImg('key', x, y + Math.sin(now / 280) * s * .05, s * .7, Math.sin(now / 400) * .25); }
+  for (const st of G.stars) if (!st.got) { const [x, y] = cellXY(st.i); drawImg(IMG.star, x, y + Math.sin(now / 300 + st.i) * s * .05, s * .66, Math.sin(now / 500 + st.i) * .15); }
+  if (G.key != null && !G.keyGot) { const [x, y] = cellXY(G.key); drawImg(IMG.key, x, y + Math.sin(now / 280) * s * .05, s * .7, Math.sin(now / 400) * .25); }
 
-  // goal
   {
     const [gx, gy] = cellXY(G.goal);
     let rot = Math.sin(now / 350) * .08; if (now < G.goalShakeUntil) rot = Math.sin(now / 25) * .25;
     const sc = 1 + Math.sin(now / 400) * .04;
-    drawImg(WD.goal, gx, gy, s * .9 * sc, rot);
-    if (!G.keyGot) drawImg('lock', gx + s * .26, gy + s * .24, s * .42);
+    drawImg(G.goalImg, gx, gy, s * .9 * sc, rot);
+    if (!G.keyGot) drawImg(IMG.lock, gx + s * .26, gy + s * .24, s * .42);
   }
 
-  // player
   const breathe = G.anim ? 1 : 1 + Math.sin(now / 420) * .03;
-  drawImg(WD.hero, px, py - hop, s * .92 * breathe);
+  drawImg(G.heroImg, px, py - hop, s * .92 * breathe);
 
-  // fog of war (space)
   if (WD.fog && fogLayer) {
     const fc = fogLayer.getContext('2d');
     fc.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -923,21 +1241,18 @@ function draw(now) {
     for (let i = 0; i < G.visited.length; i++) if (G.visited[i]) { const x = i % G.cols, y = (i / G.cols) | 0; fc.fillRect(x * s - s * .1, y * s - s * .1, s * 1.2, s * 1.2); }
     const R = s * 2.8, grd = fc.createRadialGradient(px, py, R * .35, px, py, R);
     grd.addColorStop(0, 'rgba(0,0,0,1)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
-    fc.fillStyle = grd; fc.beginPath(); fc.arc(px, py, R, 0, Math.PI * 2); fc.fill();
+    fc.fillStyle = grd; fc.beginPath(); fc.arc(px, py, R, 0, TAU); fc.fill();
     ctx.save(); ctx.setTransform(1, 0, 0, 1, shake * dpr, 0); ctx.drawImage(fogLayer, 0, 0); ctx.restore();
-    // twinkling beacon so kids know where the rocket waits
     const [gx, gy] = cellXY(G.goal), tw = .5 + .5 * Math.sin(now / 300);
     ctx.save(); ctx.globalAlpha = .55 + .45 * tw; ctx.fillStyle = '#ffd23f';
-    ctx.beginPath(); ctx.arc(gx, gy, s * (.12 + .06 * tw), 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    // re-draw the hero on top of fog edge so it is always crisp
-    drawImg(WD.hero, px, py - hop, s * .92 * breathe);
+    ctx.beginPath(); ctx.arc(gx, gy, s * (.12 + .06 * tw), 0, TAU); ctx.fill(); ctx.restore();
+    drawImg(G.heroImg, px, py - hop, s * .92 * breathe);
   }
 
-  // particles
   for (let i = G.parts.length - 1; i >= 0; i--) {
     const p = G.parts[i]; p.x += p.vx; p.y += p.vy; p.vy += s * .004; p.life -= .025;
     if (p.life <= 0) { G.parts.splice(i, 1); continue; }
-    ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
   }
   ctx.globalAlpha = 1;
 }
@@ -953,11 +1268,13 @@ function frame(now) {
    Wiring
    ========================================================= */
 $('#stages-back').innerHTML = ICON.back; $('#game-back').innerHTML = ICON.back;
+$('#pg-prev').innerHTML = ICON.back; $('#pg-next').innerHTML = ICON.fwd;
+$('#pg-first').innerHTML = ICON.back2; $('#pg-last').innerHTML = ICON.fwd2;
 $('#btn-hint').innerHTML = ICON.hint; $('#btn-restart').innerHTML = ICON.restart;
 const paintSound = () => { $('#btn-sound').innerHTML = save.sound ? ICON.soundOn : ICON.soundOff; };
 paintSound();
 $('#stages-back').onclick = () => { SFX.tap(); renderHome(); };
-$('#game-back').onclick = () => { SFX.tap(); const w = G ? G.w : curWorld; G = null; openWorld(w); };
+$('#game-back').onclick = () => { SFX.tap(); const w = G ? G.w : curWorld, s = G ? G.s : 0; G = null; openWorld(w, Math.floor(s / PAGE)); };
 $('#btn-hint').onclick = () => { audio(); showHint(); };
 $('#btn-restart').onclick = () => { SFX.tap(); if (G) startStage(G.w, G.s); };
 $('#btn-sound').onclick = () => { save.sound = !save.sound; persist(); paintSound(); SFX.tap(); };
@@ -965,16 +1282,19 @@ let resizeT = 0;
 window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(layout, 80); });
 
 // test hook: lets automated checks drive a stage
-window.mazeon = { start: startStage, get state() { return G; }, solve() { if (!G || G.won) return; for (const c of pathTo(G, G.qpos, hintTarget()).slice(1)) { const d = [N, E, S, W].find(d => stepCell(G.qpos, d) === c && isOpen(G.qpos, d)); G.q.push(d); G.qpos = c; } } };
+window.mazeon = {
+  start: startStage, look, get state() { return G; },
+  solve() { if (!G || G.won) return; for (const c of pathTo(G, G.qpos, hintTarget()).slice(1)) { const d = DIRS.find(d => stepCell(G.qpos, d) === c && isOpen(G.qpos, d)); G.q.push(d); G.qpos = c; } }
+};
 
 function boot(data) {
   data = data || {};
   if (data.screen === 'game' && data.w != null) { renderHome(); startStage(data.w, data.s); }
-  else if (data.screen === 'stages' && data.w != null) { renderHome(); openWorld(data.w); }
+  else if (data.screen === 'stages' && data.w != null) { renderHome(); openWorld(data.w, data.page); }
   else renderHome();
   requestAnimationFrame(frame);
 }
-window.claude?.hot?.snapshot?.(() => ({ screen: current, w: G ? G.w : curWorld, s: G ? G.s : 0 }));
+window.claude?.hot?.snapshot?.(() => ({ screen: current, w: G ? G.w : curWorld, s: G ? G.s : 0, page: curPage }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 })();
 </script>
