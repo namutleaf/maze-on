@@ -37,6 +37,7 @@ body {
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: manipulation;
 }
 button { font-family: var(--font-display); color: var(--ink); cursor: pointer; border: 0; }
@@ -907,6 +908,7 @@ function startStage(w, s) {
     hintUntil: 0, lastInput: performance.now(), shakeUntil: 0, goalShakeUntil: 0, parts: [], steps: 0
   });
   G.visited[start] = 1;
+  stroke = []; drag = null;
   renderChips();
   layout();
   const hn = L.hero.name, gn = L.goal.name;
@@ -1043,14 +1045,73 @@ function cellFromEvent(e) {
   if (c < 0 || rr < 0 || c >= G.cols || rr >= G.rows) return -1;
   return rr * G.cols + c;
 }
-let dragging = false;
+// One pointer steers at a time. A pen (Apple Pencil) always wins, and touches are
+// ignored while it is down, so a palm resting on the iPad does not move the friend.
+// The friend follows the cells the stroke passed through, in order, so a quick
+// Pencil line never leaves it behind and a line drawn across a wall stops it there.
+let drag = null; // { id, pen, last }
+let stroke = [];
+function strokeTo(c) {
+  if (c < 0) return;
+  let x = drag.last % G.cols, y = (drag.last / G.cols) | 0;
+  const tx = c % G.cols, ty = (c / G.cols) | 0;
+  while (x !== tx || y !== ty) {           // fill skipped cells (4-connected)
+    if (Math.abs(tx - x) >= Math.abs(ty - y)) x += Math.sign(tx - x); else y += Math.sign(ty - y);
+    stroke.push(y * G.cols + x);
+  }
+  drag.last = c;
+}
+const manhattan = (a, b) => Math.abs(a % G.cols - b % G.cols) + Math.abs(((a / G.cols) | 0) - ((b / G.cols) | 0));
+// shortest open path from a to b, but only if it is at most maxLen steps (else null)
+function shortPath(a, b, maxLen) {
+  const prev = new Map([[a, -1]]); let frontier = [a];
+  for (let depth = 0; depth < maxLen && frontier.length; depth++) {
+    const next = [];
+    for (const c of frontier) for (const d of DIRS) {
+      if (!isOpen(c, d)) continue;
+      const n = stepCell(c, d); if (prev.has(n)) continue;
+      prev.set(n, c); if (n === b) { const p = [b]; for (let x = c; x !== -1; x = prev.get(x)) p.unshift(x); return p; }
+      next.push(n);
+    }
+    frontier = next;
+  }
+  return null;
+}
+function followStroke() {
+  while (stroke.length && stroke[0] === G.qpos) stroke.shift();
+  if (!stroke.length) return;
+  // the stroke may cut a corner or skip cells; allow a tiny detour (≤2 extra steps), never through a wall
+  for (let j = 0; j < Math.min(3, stroke.length); j++) {
+    const p = shortPath(G.qpos, stroke[j], manhattan(G.qpos, stroke[j]) + 2);
+    if (!p) continue;
+    const d = DIRS.find(d => isOpen(G.qpos, d) && stepCell(G.qpos, d) === p[1]);
+    stroke.splice(0, j);
+    pushDir(d, false);
+    return;
+  }
+  // a tap far ahead: stroll toward it; if nothing opens up, the line crossed a wall, so stop
+  const before = G.qpos;
+  if (manhattan(G.qpos, stroke[0]) > 1) walkToward(stroke[0]);
+  if (G.qpos === before) stroke = [];
+}
 canvas.addEventListener('pointerdown', (e) => {
-  if (!G) return; audio(); dragging = true;
+  if (!G) return;
+  const pen = e.pointerType === 'pen';
+  if (drag && !pen && (drag.pen || e.pointerId !== drag.id)) return;
+  e.preventDefault(); audio();
+  const c = cellFromEvent(e);
+  drag = { id: e.pointerId, pen, last: c };
+  stroke = c >= 0 ? [c] : [];
+  if (c < 0) drag.last = G.qpos;
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-  const c = cellFromEvent(e); if (c >= 0) walkToward(c);
+  G.lastInput = performance.now();
 });
-canvas.addEventListener('pointermove', (e) => { if (!dragging || !G) return; const c = cellFromEvent(e); if (c >= 0) walkToward(c); });
-const endDrag = () => { dragging = false; };
+canvas.addEventListener('pointermove', (e) => {
+  if (!drag || !G || e.pointerId !== drag.id) return;
+  const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  for (const ev of (list.length ? list : [e])) { const c = cellFromEvent(ev); if (c >= 0 && c !== drag.last) strokeTo(c); }
+});
+const endDrag = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 
 const KEYMAP = { ArrowUp: N, ArrowRight: E, ArrowDown: S, ArrowLeft: W, w: N, d: E, s: S, a: W, W: N, D: E, S: S, A: W };
@@ -1179,6 +1240,8 @@ function update(now) {
     else { G.q = []; G.qpos = G.pos; }
   }
   if (!G.anim && !G.q.length) G.qpos = G.pos;
+  // a fast stroke can outrun the friend: keep walking toward where the finger/pencil is
+  if (stroke.length && !G.won && G.q.length < 2) followStroke();
   if (G.WD.autoHint && !G.won && now - G.lastInput > G.WD.autoHint && now > G.hintUntil + 4000) {
     G.hintUntil = now + 2600; G.hintPath = pathTo(G, G.pos, hintTarget());
   }

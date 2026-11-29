@@ -22,4 +22,6 @@ A maze game that grows with your child from age 3 to 10. It is a single `index.h
 | 눈나라 | 8–9 | Penguin, polar bear → Igloo, snowman | 10×11 ~ 15×16 | Key needed |
 | 우주 | 10 | Space puppy, alien → Rocket, planet | 13×15 ~ 19×22 | Darkness (only nearby cells visible) |
 
+Works with Apple Pencil on iPad: the friend follows the cells the line passes through, and a palm resting on the screen is ignored while the Pencil is down.
+
 Stages open in order as you clear them. The "모든 단계 열기" checkbox opens every stage (for parents and testing). Progress is saved only in the browser's localStorage.
