@@ -172,6 +172,13 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; width: 100%; height: 100%; }
 .overlay[hidden], #confetti[hidden] { display: none !important; }
 
+/* calm mode: the win card just appears, nothing bounces or pops */
+.calm-toggle { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; color: var(--ink); cursor: pointer; }
+.calm-toggle input, .parent-toggle input { flex: none; }
+.calm-toggle input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--leaf); }
+body.calm .win-card, body.calm .big-stars svg, body.calm .win-pics img:first-child { animation: none; }
+body.calm .overlay { background: rgba(58, 46, 74, .25); }
+body.calm .win-card h3 { color: var(--ink); }
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes hop { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-14px) rotate(4deg); } }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -195,6 +202,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
       <b>부모님께</b> · 세상마다 1,000단계가 있고, 단계마다 미로와 친구 모습이 달라요. 같은 단계는 언제 해도 같은 미로예요.
       손가락이나 애플펜슬로 미로책에 색연필로 그리듯 길을 그려요. 그린 선은 잘못 간 길까지 그대로 남고, 벽은 뚫고 그릴 수 없어요. 꽃밭(3살)에서는 가만히 있으면 반짝이는 길 힌트가 나와요.
       바닷가부터는 별 3개를 모으고, 눈나라부터는 열쇠를 찾아야 문이 열려요. 우주에서는 주변만 보이는 어둠 속을 탐험해요.
+      <label class="calm-toggle"><input type="checkbox" id="calm-home" class="calm-box"> <b>순한 모드</b> · 성공할 때 색종이, 반짝임, 큰 소리, 흔들림 없이 조용히 끝나요.</label>
     </div>
   </div>
 </section>
@@ -215,6 +223,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
       <button class="icon-btn" id="pg-last" aria-label="10쪽 뒤로"></button>
     </div>
     <div class="stage-grid" id="stage-grid"></div>
+    <label class="parent-toggle"><input type="checkbox" id="calm-stages" class="calm-box"> 순한 모드 (성공 효과 끄기)</label>
     <label class="parent-toggle"><input type="checkbox" id="unlock-all"> 모든 단계 열기 (부모님·테스트용)</label>
   </div>
 </section>
@@ -637,10 +646,10 @@ function tone(freq, dur = .12, type = 'triangle', vol = .12, delay = 0) {
 const SFX = {
   step() { tone(480 + Math.random() * 120, .07, 'sine', .06); },
   bump() { tone(150, .14, 'square', .05); },
-  star() { [880, 1175, 1568].forEach((f, i) => tone(f, .16, 'triangle', .1, i * .07)); },
-  key() { [660, 880, 1320].forEach((f, i) => tone(f, .2, 'sine', .12, i * .09)); },
+  star() { if (save.calm) return tone(880, .2, 'sine', .05); [880, 1175, 1568].forEach((f, i) => tone(f, .16, 'triangle', .1, i * .07)); },
+  key() { if (save.calm) return tone(660, .25, 'sine', .05); [660, 880, 1320].forEach((f, i) => tone(f, .2, 'sine', .12, i * .09)); },
   locked() { tone(260, .16, 'square', .05); tone(200, .2, 'square', .05, .12); },
-  win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .13, i * .11)); },
+  win() { if (save.calm) { tone(523, .5, 'sine', .05); tone(784, .6, 'sine', .04, .18); return; } [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .13, i * .11)); },
   tap() { tone(700, .06, 'sine', .07); }
 };
 
@@ -834,6 +843,12 @@ $('#pg-first').onclick = () => goPage(curPage - 10);
 $('#pg-prev').onclick = () => goPage(curPage - 1);
 $('#pg-next').onclick = () => goPage(curPage + 1);
 $('#pg-last').onclick = () => goPage(curPage + 10);
+function applyCalm() {
+  document.body.classList.toggle('calm', !!save.calm);
+  document.querySelectorAll('.calm-box').forEach(b => { b.checked = !!save.calm; });
+}
+document.querySelectorAll('.calm-box').forEach(b => { b.onchange = () => { save.calm = b.checked; persist(); applyCalm(); }; });
+applyCalm();
 $('#unlock-all').onchange = (e) => { save.unlockAll = e.target.checked; persist(); renderStageGrid(); };
 
 /* =========================================================
@@ -1099,7 +1114,7 @@ function penCheck() {
   }
   const inGoal = near(G.goal);
   if (inGoal && !G.inGoal) {
-    if (!G.keyGot) { SFX.locked(); G.goalShakeUntil = performance.now() + 500; bubble('잠겨 있어요. 열쇠를 먼저 찾아요!', 2000); }
+    if (!G.keyGot) { SFX.locked(); if (!save.calm) G.goalShakeUntil = performance.now() + 500; bubble('잠겨 있어요. 열쇠를 먼저 찾아요!', 2000); }
     else win();
   }
   G.inGoal = inGoal;
@@ -1169,7 +1184,7 @@ window.addEventListener('keydown', (e) => {
   if (G.won || G.auto.length > 4) return;
   G.lastInput = performance.now(); G.hintUntil = 0;
   const from = G.auto.length ? G.autoCell : cellAt(G.pen.x, G.pen.y);
-  if (!isOpen(from, d)) { SFX.bump(); G.shakeUntil = performance.now() + 220; return; }
+  if (!isOpen(from, d)) { SFX.bump(); if (!save.calm) G.shakeUntil = performance.now() + 220; return; }
   if (!G.auto.length) queueCell(from);
   queueCell(stepCell(from, d));
 });
@@ -1241,12 +1256,14 @@ $('#win-next').onclick = () => {
 
 /* ---------- Particles ---------- */
 function burst(x, y, color, n) {
+  if (save.calm) return;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * TAU, v = (.6 + Math.random()) * G.s * .06;
     G.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - G.s * .02, life: 1, color: Math.random() < .5 ? color : '#ffffff', r: G.s * (.05 + Math.random() * .06) });
   }
 }
 function confetti() {
+  if (save.calm) return;
   const cv = $('#confetti'); cv.hidden = false;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
@@ -1330,7 +1347,7 @@ function draw(now) {
     const P = G.winPath, k = Math.max(0, Math.min(1, (now - G.winAt) / G.winDur)) * (P.length - 1);
     const i = Math.min(P.length - 2, Math.floor(k)), f = k - i;
     const [ax, ay] = cellXY(P[i]), [bx, by] = cellXY(P[i + 1]);
-    hx = ax + (bx - ax) * f; hy = ay + (by - ay) * f; hop = Math.abs(Math.sin(k * Math.PI)) * s * .15;
+    hx = ax + (bx - ax) * f; hy = ay + (by - ay) * f; hop = save.calm ? 0 : Math.abs(Math.sin(k * Math.PI)) * s * .15;
   }
 
   if (WD.fog && fogLayer) {

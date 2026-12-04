@@ -30,4 +30,7 @@ A maze game that grows with your child from age 3 to 10. It is a single `index.h
 - When the line reaches the goal, the friend runs along the way. With the keyboard, the arrow keys draw one cell at a time.
 - While an Apple Pencil is on the screen, a resting palm is ignored.
 
+## Calm mode (순한 모드)
+A checkbox on the home screen and the stage screen (both stay in sync). When it is on, success has no confetti, sparkle bursts, hopping or popping animations, and no screen shaking. The fanfare becomes one soft sound. Good for kids who are sensitive to stimulation. The setting is saved in the browser.
+
 Stages open in order as you clear them. The "모든 단계 열기" checkbox opens every stage (for parents and testing). Progress is saved only in the browser's localStorage.
