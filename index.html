@@ -140,14 +140,10 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   overflow: hidden; text-overflow: ellipsis;
 }
 #bubble.hide { opacity: 0; transform: translateX(-50%) translateY(-8px); }
-.dpad { display: grid; grid-template-columns: repeat(3, 62px); grid-template-rows: repeat(2, 54px); gap: 6px; justify-content: center; padding-block: 4px 10px; }
-.dpad button { border-radius: 18px; background: var(--paper); box-shadow: 0 4px 0 var(--shadow); display: grid; place-items: center; touch-action: none; }
-.dpad button:active, .dpad button.on { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); background: var(--sun); }
-.dpad svg { width: 30px; height: 30px; }
-.dpad .up { grid-column: 2; grid-row: 1; }
-.dpad .left { grid-column: 1; grid-row: 2; }
-.dpad .down { grid-column: 2; grid-row: 2; }
-.dpad .right { grid-column: 3; grid-row: 2; }
+.pencils { display: flex; justify-content: center; align-items: flex-end; gap: 10px; padding-block: 12px 10px; }
+.pencil-btn { width: 42px; height: 62px; padding: 0; background: none; transition: transform .15s; filter: drop-shadow(0 3px 0 var(--shadow)); }
+.pencil-btn svg { width: 100%; height: 100%; display: block; }
+.pencil-btn[aria-checked="true"] { transform: translateY(-12px) scale(1.08); }
 
 /* ---------- Win overlay ---------- */
 .overlay {
@@ -174,7 +170,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .win-btns button.primary { background: var(--sun); box-shadow: 0 4px 0 #d9a800; }
 .win-btns button:active { transform: translateY(3px); box-shadow: none; }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; width: 100%; height: 100%; }
-.dpad[hidden], .overlay[hidden], #confetti[hidden] { display: none !important; }
+.overlay[hidden], #confetti[hidden] { display: none !important; }
 
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes hop { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-14px) rotate(4deg); } }
@@ -197,7 +193,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
     <div class="worlds" id="world-list"></div>
     <div class="parents">
       <b>부모님께</b> · 세상마다 1,000단계가 있고, 단계마다 미로와 친구 모습이 달라요. 같은 단계는 언제 해도 같은 미로예요.
-      꽃밭(3살)에서는 손가락으로 친구를 끌고 가면 되고, 가만히 있으면 반짝이는 길 힌트가 나와요.
+      손가락이나 애플펜슬로 미로책에 색연필로 그리듯 길을 그려요. 그린 선은 잘못 간 길까지 그대로 남고, 벽은 뚫고 그릴 수 없어요. 꽃밭(3살)에서는 가만히 있으면 반짝이는 길 힌트가 나와요.
       바닷가부터는 별 3개를 모으고, 눈나라부터는 열쇠를 찾아야 문이 열려요. 우주에서는 주변만 보이는 어둠 속을 탐험해요.
     </div>
   </div>
@@ -237,12 +233,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
     <canvas id="board" aria-label="미로 판"></canvas>
     <div id="bubble" class="hide"></div>
   </div>
-  <div class="dpad" id="dpad" hidden>
-    <button class="up" data-dir="1" aria-label="위로"></button>
-    <button class="left" data-dir="8" aria-label="왼쪽으로"></button>
-    <button class="down" data-dir="4" aria-label="아래로"></button>
-    <button class="right" data-dir="2" aria-label="오른쪽으로"></button>
-  </div>
+  <div class="pencils" id="pencils" role="radiogroup" aria-label="색연필 고르기"></div>
 </section>
 
 <div class="overlay" id="win" hidden>
@@ -531,38 +522,38 @@ const J = (w, p) => w + josa(w, p);
 const STAGES_PER_WORLD = 1000;
 const PAGE = 30;
 const WORLDS = [
-  { name: '꽃밭', age: '3살', desc: '친구를 손가락으로 쭉 끌어서 데려다 주세요.',
+  { name: '꽃밭', age: '3살', desc: '친구가 있는 곳부터 도착지까지 손가락으로 길을 그려 주세요.',
     heroes: [{ art: 'bunny', name: '토끼' }, { art: 'chick', name: '병아리' }],
     goals: [{ art: 'carrot', name: '당근' }, { art: 'strawberry', name: '딸기' }],
-    min: [2, 3], max: [5, 6], stars: false, key: false, fog: false, dpad: false, prim: 0, braid: 0,
+    min: [2, 3], max: [5, 6], stars: false, key: false, fog: false, prim: 0, braid: 0,
     speed: 190, wall: .27, autoHint: 6000, deco: 'flower',
     t: { bg1: '#c9ecff', bg2: '#e4f7d2', trail: '#ff9fbd', accent: '#4fb36a', card: '#dff5cf', edge: '#9ad49f',
       walls: [['#5fc274', '#3f9a55'], ['#ff8fb1', '#e0668d'], ['#f2b33d', '#c98a1a']], grounds: [['#fbfff0', '#f0f9dc'], ['#fff7fb', '#ffe9f2']] } },
   { name: '숲속', age: '4~5살', desc: '숲길을 따라 맛있는 걸 찾아가요. 막힌 길이 조금 생겨요.',
     heroes: [{ art: 'bear', name: '곰돌이' }, { art: 'hedgehog', name: '고슴도치' }],
     goals: [{ art: 'honey', name: '꿀단지' }, { art: 'acorn', name: '도토리' }],
-    min: [4, 5], max: [8, 9], stars: false, key: false, fog: false, dpad: false, prim: .3, braid: 0,
+    min: [4, 5], max: [8, 9], stars: false, key: false, fog: false, prim: .3, braid: 0,
     speed: 160, wall: .22, autoHint: 9000, deco: 'forest',
     t: { bg1: '#d6f0c8', bg2: '#fff1c9', trail: '#ffb347', accent: '#7a9e4f', card: '#f3eccd', edge: '#cdbb7e',
       walls: [['#7a9e4f', '#5a7a35'], ['#a8744a', '#7d5230'], ['#4f9e7a', '#357a5a']], grounds: [['#fffaf0', '#f7efdc'], ['#f6fbea', '#e9f3d6']] } },
   { name: '바닷가', age: '6~7살', desc: '가는 길에 숨은 별 3개도 모아 봐요!',
     heroes: [{ art: 'cat', name: '고양이' }, { art: 'crab', name: '꽃게' }],
     goals: [{ art: 'fish', name: '물고기' }, { art: 'shell', name: '조개' }],
-    min: [7, 8], max: [11, 12], stars: true, key: false, fog: false, dpad: true, prim: .4, braid: 0,
+    min: [7, 8], max: [11, 12], stars: true, key: false, fog: false, prim: .4, braid: 0,
     speed: 130, wall: .17, autoHint: 0, deco: 'sea',
     t: { bg1: '#aee7ff', bg2: '#fff0c2', trail: '#ff8f6b', accent: '#2f98cc', card: '#d4efff', edge: '#8cc9e8',
       walls: [['#3aa6d9', '#25799f'], ['#2fb5a5', '#1f8a7d'], ['#ff8f6b', '#d9654a']], grounds: [['#fff8e1', '#fdf0cf'], ['#f2fbff', '#e1f3fc']] } },
   { name: '눈나라', age: '8~9살', desc: '도착지가 잠겨 있어요. 열쇠를 먼저 찾고, 별도 모아요.',
     heroes: [{ art: 'penguin', name: '펭귄' }, { art: 'bear', name: '북극곰', pals: [{ fur: '#ffffff', light: '#eef3f7', ear: '#dfe8f0' }] }],
     goals: [{ art: 'igloo', name: '이글루' }, { art: 'snowman', name: '눈사람' }],
-    min: [10, 11], max: [15, 16], stars: true, key: true, fog: false, dpad: true, prim: .5, braid: .08,
+    min: [10, 11], max: [15, 16], stars: true, key: true, fog: false, prim: .5, braid: .08,
     speed: 110, wall: .15, autoHint: 0, deco: 'snow',
     t: { bg1: '#dceeff', bg2: '#f7fbff', trail: '#ff6f91', accent: '#4f7fb3', card: '#e8f2ff', edge: '#a9c6e6',
       walls: [['#7aa7d6', '#4f7fb3'], ['#9a8fd6', '#6c61ad'], ['#6cc0d6', '#3f93ab']], grounds: [['#ffffff', '#eef6fd'], ['#fbfcff', '#f0eefb']] } },
   { name: '우주', age: '10살', desc: '깜깜한 우주에서는 주변만 보여요. 열쇠와 별을 찾고 목적지로 가요.',
     heroes: [{ art: 'puppy', name: '우주 강아지' }, { art: 'alien', name: '외계인' }],
     goals: [{ art: 'rocket', name: '로켓' }, { art: 'planet', name: '행성' }],
-    min: [13, 15], max: [19, 22], stars: true, key: true, fog: true, dpad: true, prim: .5, braid: .12,
+    min: [13, 15], max: [19, 22], stars: true, key: true, fog: true, prim: .5, braid: .12,
     speed: 95, wall: .14, autoHint: 0, deco: 'space',
     t: { bg1: '#2b2a5c', bg2: '#5b3f8c', trail: '#ffd23f', accent: '#8a6fd1', card: '#e4dcfa', edge: '#b3a1e6', title: '#ffffff',
       walls: [['#8a6fd1', '#5d47a3'], ['#e06fb0', '#b04683'], ['#4fb3c9', '#2f8aa0']], grounds: [['#f6f2ff', '#ebe4fb'], ['#f2f7ff', '#e3ecfb']] } }
@@ -850,7 +841,7 @@ $('#unlock-all').onchange = (e) => { save.unlockAll = e.target.checked; persist(
    ========================================================= */
 const canvas = $('#board'), ctx = canvas.getContext('2d'), decorCanvas = $('#decor');
 let G = null;
-let staticLayer = null, fogLayer = null;
+let staticLayer = null, fogLayer = null, wallLayer = null, inkLayer = null;
 
 function startStage(w, s) {
   const WD = WORLDS[w], L = look(w, s);
@@ -858,7 +849,6 @@ function startStage(w, s) {
   show('game');
   $('#win').hidden = true;
   $('#game-title').textContent = `${WD.name} ${s + 1}단계`;
-  $('#dpad').hidden = !WD.dpad;
   const r = rng(stageSeed(w, s));
   let [cols, rows] = stageSize(w, s, r);
   const wr = $('#board-wrap').getBoundingClientRect();
@@ -902,17 +892,18 @@ function startStage(w, s) {
     stars = picks.map(i => ({ i, got: false }));
   }
   G = Object.assign(g, {
-    start, pos: start, qpos: start, q: [], anim: null, goal, key, keyGot: !WD.key, stars,
+    start, goal, key, keyGot: !WD.key, stars,
     heroImg: L.heroImg(), goalImg: L.goalImg(),
-    visited: new Uint8Array(cols * rows), trail: [start], won: false,
-    hintUntil: 0, lastInput: performance.now(), shakeUntil: 0, goalShakeUntil: 0, parts: [], steps: 0
+    visited: new Uint8Array(cols * rows), won: false, winAt: 0, inGoal: false,
+    pen: { x: start % cols + .5, y: ((start / cols) | 0) + .5 }, strokes: [], cur: null, lastInk: null, auto: [], autoCell: start,
+    hintUntil: 0, nudgeUntil: 0, lastInput: performance.now(), shakeUntil: 0, goalShakeUntil: 0, parts: []
   });
   G.visited[start] = 1;
-  stroke = []; drag = null;
+  drag = null;
   renderChips();
   layout();
   const hn = L.hero.name, gn = L.goal.name;
-  bubble(WD.key ? `열쇠를 찾고 ${J(gn, '로')} 가요!` : WD.stars ? `별을 모으며 ${J(gn, '을/를')} 찾아요!` : `${J(hn, '을/를')} ${gn}까지 데려가요!`, 3200);
+  bubble(WD.key ? `열쇠를 지나 ${gn}까지 길을 그려요!` : WD.stars ? `별을 지나 ${gn}까지 길을 그려요!` : `${hn}에서 ${gn}까지 길을 그려요!`, 3200);
   updateHintBtn();
 }
 function renderChips() {
@@ -945,9 +936,13 @@ function layout() {
   G.cw = cw; G.ch = ch; G.dpr = dpr;
   canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
-  staticLayer = document.createElement('canvas');
-  staticLayer.width = canvas.width; staticLayer.height = canvas.height;
-  drawStatic(staticLayer.getContext('2d'), dpr);
+  const mk = () => { const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; return c; };
+  staticLayer = mk(); wallLayer = mk(); inkLayer = mk();
+  drawStatic(staticLayer.getContext('2d'), dpr, wallLayer.getContext('2d'));
+  G.penW = PEN_W[G.w]; G.pm = (G.wallW / 2) / G.s + G.penW * .3;
+  G.inkCtx = inkLayer.getContext('2d'); G.inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0); G.patterns = {};
+  // redraw every line after a resize or rotation, so nothing on the paper is lost
+  for (const st of G.strokes) for (let i = 0; i + 1 < st.pts.length; i += 2) inkSeg(st.color, st.pts[Math.max(0, i - 2)], st.pts[Math.max(1, i - 1)], st.pts[i], st.pts[i + 1]);
   if (G.WD.fog) { fogLayer = document.createElement('canvas'); fogLayer.width = canvas.width; fogLayer.height = canvas.height; }
   drawDecor(wrap, dpr);
 }
@@ -960,7 +955,7 @@ function drawDecor(wrap, dpr) {
   for (let i = 0; i < n; i++) draw(c, r() * wrap.width, r() * wrap.height, 16 + r() * 22, r);
 }
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-function drawStatic(c, dpr) {
+function drawStatic(c, dpr, wc) {
   const { s, m, cols, rows, walls, L } = G;
   const [ground, tile] = L.ground, [wall, wallDark] = L.wall;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -985,6 +980,8 @@ function drawStatic(c, dpr) {
     }
     c.globalAlpha = 1;
   }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c = wc; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.translate(m, m);   // walls go on their own layer, above the pencil
   const segs = [];
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const w = walls[y * cols + x];
@@ -1014,147 +1011,191 @@ function drawStatic(c, dpr) {
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-/* ---------- Movement ---------- */
+/* ---------- Drawing with a colored pencil ---------- */
+// The maze is a page in an activity book: the pencil goes anywhere inside the paths,
+// every line stays on the paper (wrong turns too), and the tip can never cross a wall.
+const PENCILS = ['#ff5a7a', '#ff9f1c', '#3fa9f5', '#43b05c', '#8a6fd1'];
+const PENCIL_NAMES = ['분홍 색연필', '주황 색연필', '파랑 색연필', '초록 색연필', '보라 색연필'];
+const PEN_W = [.36, .3, .26, .24, .24];          // line width in cells, thick for little hands
+if (!PENCILS.includes(save.pencil)) save.pencil = PENCILS[0];
 const isOpen = (cell, d) => !(G.walls[cell] & d);
 const stepCell = (cell, d) => cell + DXY[d][0] + DXY[d][1] * G.cols;
-function pushDir(d, fromKey) {
-  if (!G || G.won) return false;
-  G.lastInput = performance.now(); G.hintUntil = 0;
-  if (G.q.length > 3) return false;
-  if (isOpen(G.qpos, d)) { G.qpos = stepCell(G.qpos, d); G.q.push(d); return true; }
-  if (fromKey && !G.q.length && !G.anim) { SFX.bump(); G.shakeUntil = performance.now() + 220; }
-  return false;
+const cellAt = (x, y) => Math.min(G.rows - 1, Math.max(0, Math.floor(y))) * G.cols + Math.min(G.cols - 1, Math.max(0, Math.floor(x)));
+const center = (c) => [c % G.cols + .5, ((c / G.cols) | 0) + .5];
+
+// does any wall touch grid corner (i, j)? the rounded wall ends there must be avoided too
+function postAt(i, j) {
+  const has = (c, r, d) => c >= 0 && r >= 0 && c < G.cols && r < G.rows && (G.walls[r * G.cols + c] & d);
+  return has(i - 1, j - 1, E) || has(i - 1, j - 1, S) || has(i, j, N) || has(i, j, W) ||
+         has(i - 1, j, N) || has(i - 1, j, E) || has(i, j - 1, W) || has(i, j - 1, S);
 }
-function walkToward(target) {
-  if (!G || G.won) return;
-  for (let guard = 0; guard < 4 && G.qpos !== target; guard++) {
-    const qc = G.qpos % G.cols, qr = (G.qpos / G.cols) | 0;
-    const tc = target % G.cols, tr = (target / G.cols) | 0;
-    const dx = tc - qc, dy = tr - qr;
-    const hd = dx > 0 ? E : W, vd = dy > 0 ? S : N;
-    const order = Math.abs(dx) >= Math.abs(dy) ? [dx && hd, dy && vd] : [dy && vd, dx && hd];
-    let moved = false;
-    for (const d of order) { if (d && pushDir(d, false)) { moved = true; break; } }
-    if (!moved) break;
+function clampInCell(p) {
+  const c = cellAt(p.x, p.y), cx = c % G.cols, cy = (c / G.cols) | 0, w = G.walls[c], m = G.pm;
+  if (w & W) p.x = Math.max(p.x, cx + m); if (w & E) p.x = Math.min(p.x, cx + 1 - m);
+  if (w & N) p.y = Math.max(p.y, cy + m); if (w & S) p.y = Math.min(p.y, cy + 1 - m);
+}
+function moveAxis(p, dx, dy) {
+  const c = cellAt(p.x, p.y), cx = c % G.cols, cy = (c / G.cols) | 0, w = G.walls[c], m = G.pm;
+  let nx = p.x + dx, ny = p.y + dy;
+  if (dx > 0 && (w & E)) nx = Math.min(nx, cx + 1 - m);
+  if (dx < 0 && (w & W)) nx = Math.max(nx, cx + m);
+  if (dy > 0 && (w & S)) ny = Math.min(ny, cy + 1 - m);
+  if (dy < 0 && (w & N)) ny = Math.max(ny, cy + m);
+  p.x = Math.max(m, Math.min(G.cols - m, nx)); p.y = Math.max(m, Math.min(G.rows - m, ny));
+  clampInCell(p);
+}
+function pushPosts(p) {
+  const i = Math.round(p.x), j = Math.round(p.y), dx = p.x - i, dy = p.y - j, d = Math.hypot(dx, dy);
+  if (d >= G.pm || d < 1e-4 || !postAt(i, j)) return;
+  p.x = i + dx / d * G.pm; p.y = j + dy / d * G.pm;
+}
+
+// colored-pencil grain: a fixed paper texture, so passing over a line again makes it darker
+function pencilPattern(color) {
+  if (G.patterns[color]) return G.patterns[color];
+  const n = 64, cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const g = cv.getContext('2d'), img = g.createImageData(n, n);
+  const r = parseInt(color.slice(1, 3), 16), gr = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
+  for (let i = 0; i < n * n; i++) {
+    const v = Math.random();
+    img.data[i * 4] = r; img.data[i * 4 + 1] = gr; img.data[i * 4 + 2] = b;
+    img.data[i * 4 + 3] = v < .2 ? 0 : 90 + v * 165;
   }
+  g.putImageData(img, 0, 0);
+  return (G.patterns[color] = G.inkCtx.createPattern(cv, 'repeat'));
 }
-function cellFromEvent(e) {
+function inkSeg(color, x0, y0, x1, y1) {
+  const c = G.inkCtx, s = G.s;
+  c.strokeStyle = pencilPattern(color); c.globalAlpha = .24;
+  c.lineWidth = G.penW * s; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(G.m + x0 * s, G.m + y0 * s); c.lineTo(G.m + x1 * s, G.m + y1 * s); c.stroke();
+}
+function startStroke() {
+  G.cur = { color: save.pencil, pts: [G.pen.x, G.pen.y] };
+  G.strokes.push(G.cur);
+  inkSeg(G.cur.color, G.pen.x, G.pen.y, G.pen.x, G.pen.y);
+  G.lastInk = { x: G.pen.x, y: G.pen.y };
+  penCheck();
+}
+function inkTo() {
+  if (!G.cur) startStroke();
+  const p = G.pen, l = G.lastInk;
+  if (Math.hypot(p.x - l.x, p.y - l.y) < .06) return;   // even spacing keeps the shade even
+  inkSeg(G.cur.color, l.x, l.y, p.x, p.y);
+  G.cur.pts.push(p.x, p.y); G.lastInk = { x: p.x, y: p.y };
+}
+function penCheck() {
+  const p = G.pen, c = cellAt(p.x, p.y);
+  const near = (cell) => { const [x, y] = center(cell); return Math.hypot(p.x - x, p.y - y) < .42; };
+  if (!G.visited[c]) { G.visited[c] = 1; SFX.step(); }
+  for (const st of G.stars) {
+    if (st.got || !near(st.i)) continue;
+    st.got = true; SFX.star(); const [x, y] = center(st.i); burst(x * G.s, y * G.s, '#ffd23f', 16); renderChips();
+    const n = G.stars.filter(s => s.got).length; bubble(n === 3 ? '별을 다 모았어요!' : `별 ${n}개!`, 1300);
+  }
+  if (G.key != null && !G.keyGot && near(G.key)) {
+    G.keyGot = true; SFX.key(); const [x, y] = center(G.key); burst(x * G.s, y * G.s, '#ffd23f', 22); renderChips();
+    bubble(`열쇠를 찾았어요! 이제 ${J(G.L.goal.name, '로')} 가요`, 2200);
+  }
+  const inGoal = near(G.goal);
+  if (inGoal && !G.inGoal) {
+    if (!G.keyGot) { SFX.locked(); G.goalShakeUntil = performance.now() + 500; bubble('잠겨 있어요. 열쇠를 먼저 찾아요!', 2000); }
+    else win();
+  }
+  G.inGoal = inGoal;
+}
+// move the pencil tip toward (tx, ty) in small steps, sliding along walls, inking as it goes
+function penToward(tx, ty, maxDist = 2) {
+  const p = G.pen; let travelled = 0;
+  for (let guard = 0; guard < 240 && travelled < maxDist && !G.won; guard++) {
+    const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+    if (d < .01) break;
+    const k = Math.min(1, Math.min(.08, maxDist - travelled) / d), ox = p.x, oy = p.y;
+    moveAxis(p, dx * k, 0); moveAxis(p, 0, dy * k); pushPosts(p);
+    const mv = Math.hypot(p.x - ox, p.y - oy);
+    if (mv < .002) break;                    // pressed against a wall
+    travelled += mv; inkTo(); penCheck();
+  }
+  return travelled;
+}
+
+/* pointer: finger, mouse or Apple Pencil. A pen always wins over touches, so a resting palm never draws. */
+let drag = null; // { id, pen }
+function boardPoint(e) {
   const r = canvas.getBoundingClientRect();
-  const x = (e.clientX - r.left) * (G.cw / r.width) - G.m, y = (e.clientY - r.top) * (G.ch / r.height) - G.m;
-  const c = Math.floor(x / G.s), rr = Math.floor(y / G.s);
-  if (c < 0 || rr < 0 || c >= G.cols || rr >= G.rows) return -1;
-  return rr * G.cols + c;
-}
-// One pointer steers at a time. A pen (Apple Pencil) always wins, and touches are
-// ignored while it is down, so a palm resting on the iPad does not move the friend.
-// The friend follows the cells the stroke passed through, in order, so a quick
-// Pencil line never leaves it behind and a line drawn across a wall stops it there.
-let drag = null; // { id, pen, last }
-let stroke = [];
-function strokeTo(c) {
-  if (c < 0) return;
-  let x = drag.last % G.cols, y = (drag.last / G.cols) | 0;
-  const tx = c % G.cols, ty = (c / G.cols) | 0;
-  while (x !== tx || y !== ty) {           // fill skipped cells (4-connected)
-    if (Math.abs(tx - x) >= Math.abs(ty - y)) x += Math.sign(tx - x); else y += Math.sign(ty - y);
-    stroke.push(y * G.cols + x);
-  }
-  drag.last = c;
-}
-const manhattan = (a, b) => Math.abs(a % G.cols - b % G.cols) + Math.abs(((a / G.cols) | 0) - ((b / G.cols) | 0));
-// shortest open path from a to b, but only if it is at most maxLen steps (else null)
-function shortPath(a, b, maxLen) {
-  const prev = new Map([[a, -1]]); let frontier = [a];
-  for (let depth = 0; depth < maxLen && frontier.length; depth++) {
-    const next = [];
-    for (const c of frontier) for (const d of DIRS) {
-      if (!isOpen(c, d)) continue;
-      const n = stepCell(c, d); if (prev.has(n)) continue;
-      prev.set(n, c); if (n === b) { const p = [b]; for (let x = c; x !== -1; x = prev.get(x)) p.unshift(x); return p; }
-      next.push(n);
-    }
-    frontier = next;
-  }
-  return null;
-}
-function followStroke() {
-  while (stroke.length && stroke[0] === G.qpos) stroke.shift();
-  if (!stroke.length) return;
-  // the stroke may cut a corner or skip cells; allow a tiny detour (≤2 extra steps), never through a wall
-  for (let j = 0; j < Math.min(3, stroke.length); j++) {
-    const p = shortPath(G.qpos, stroke[j], manhattan(G.qpos, stroke[j]) + 2);
-    if (!p) continue;
-    const d = DIRS.find(d => isOpen(G.qpos, d) && stepCell(G.qpos, d) === p[1]);
-    stroke.splice(0, j);
-    pushDir(d, false);
-    return;
-  }
-  // a tap far ahead: stroll toward it; if nothing opens up, the line crossed a wall, so stop
-  const before = G.qpos;
-  if (manhattan(G.qpos, stroke[0]) > 1) walkToward(stroke[0]);
-  if (G.qpos === before) stroke = [];
+  return { x: ((e.clientX - r.left) * (G.cw / r.width) - G.m) / G.s, y: ((e.clientY - r.top) * (G.ch / r.height) - G.m) / G.s };
 }
 canvas.addEventListener('pointerdown', (e) => {
-  if (!G) return;
+  if (!G || G.won) return;
   const pen = e.pointerType === 'pen';
   if (drag && !pen && (drag.pen || e.pointerId !== drag.id)) return;
   e.preventDefault(); audio();
-  const c = cellFromEvent(e);
-  drag = { id: e.pointerId, pen, last: c };
-  stroke = c >= 0 ? [c] : [];
-  if (c < 0) drag.last = G.qpos;
+  const q = boardPoint(e);
+  if (q.x < 0 || q.y < 0 || q.x > G.cols || q.y > G.rows) return;
+  G.lastInput = performance.now(); G.hintUntil = 0; G.auto = [];
+  // like a real book you can lift the pencil, but you pick it up again only on your own line
+  const near = Math.hypot(q.x - G.pen.x, q.y - G.pen.y) < .9;
+  if (!near && !G.visited[cellAt(q.x, q.y)]) {
+    G.nudgeUntil = performance.now() + 1500; SFX.bump(); bubble('색칠한 곳에서 이어서 그려요', 1600); return;
+  }
+  if (!near) { G.pen = { x: q.x, y: q.y }; clampInCell(G.pen); pushPosts(G.pen); }
+  drag = { id: e.pointerId, pen };
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-  G.lastInput = performance.now();
+  startStroke();
+  if (near) penToward(q.x, q.y);
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (!drag || !G || e.pointerId !== drag.id) return;
+  if (!drag || !G || e.pointerId !== drag.id || G.won) return;
   const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-  for (const ev of (list.length ? list : [e])) { const c = cellFromEvent(ev); if (c >= 0 && c !== drag.last) strokeTo(c); }
+  for (const ev of (list.length ? list : [e])) {
+    const q = boardPoint(ev);
+    // the finger slipped far past a wall: the line waits at the wall until it comes back
+    if (Math.hypot(q.x - G.pen.x, q.y - G.pen.y) > 1.5) { G.nudgeUntil = performance.now() + 600; continue; }
+    penToward(q.x, q.y);
+  }
+  G.lastInput = performance.now();
 });
-const endDrag = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+const endDrag = (e) => { if (drag && e.pointerId === drag.id) { drag = null; if (G) G.cur = null; } };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 
+/* keyboard arrows draw one cell at a time */
 const KEYMAP = { ArrowUp: N, ArrowRight: E, ArrowDown: S, ArrowLeft: W, w: N, d: E, s: S, a: W, W: N, D: E, S: S, A: W };
+function queueCell(c) { G.auto.push(center(c)); G.autoCell = c; }
 window.addEventListener('keydown', (e) => {
   if (current !== 'game' || !G) return;
   if (!$('#win').hidden) { if (e.key === 'Enter') $('#win-next').click(); return; }
   const d = KEYMAP[e.key]; if (!d) return;
-  e.preventDefault(); audio(); pushDir(d, true);
-});
-document.querySelectorAll('#dpad button').forEach(btn => {
-  const d = +btn.dataset.dir; let timer = 0;
-  btn.innerHTML = ICON.arrow({ 1: 0, 2: 90, 4: 180, 8: 270 }[d]);
-  const stop = () => { clearInterval(timer); timer = 0; btn.classList.remove('on'); };
-  btn.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); audio(); btn.classList.add('on'); pushDir(d, true);
-    clearInterval(timer); timer = setInterval(() => { if (!G || G.q.length < 1) pushDir(d, true); }, 70);
-  });
-  btn.addEventListener('pointerup', stop); btn.addEventListener('pointerleave', stop); btn.addEventListener('pointercancel', stop);
+  e.preventDefault(); audio();
+  if (G.won || G.auto.length > 4) return;
+  G.lastInput = performance.now(); G.hintUntil = 0;
+  const from = G.auto.length ? G.autoCell : cellAt(G.pen.x, G.pen.y);
+  if (!isOpen(from, d)) { SFX.bump(); G.shakeUntil = performance.now() + 220; return; }
+  if (!G.auto.length) queueCell(from);
+  queueCell(stepCell(from, d));
 });
 
-function arrive(cell) {
-  G.pos = cell; G.steps++;
-  if (!G.visited[cell]) G.visited[cell] = 1;
-  G.trail.push(cell);
-  if (G.trail.length > 4000) G.trail.splice(0, 1000);
-  const cx = (cell % G.cols + .5) * G.s, cy = (((cell / G.cols) | 0) + .5) * G.s;
-  for (const st of G.stars) {
-    if (!st.got && st.i === cell) { st.got = true; SFX.star(); burst(cx, cy, '#ffd23f', 16); renderChips(); const n = G.stars.filter(s => s.got).length; bubble(n === 3 ? '별을 다 모았어요!' : `별 ${n}개!`, 1300); }
-  }
-  if (G.key === cell && !G.keyGot) {
-    G.keyGot = true; SFX.key(); burst(cx, cy, '#ffd23f', 22); renderChips(); bubble(`열쇠를 찾았어요! 이제 ${J(G.L.goal.name, '로')} 가요`, 2200);
-  }
-  if (cell === G.goal) {
-    if (!G.keyGot) { SFX.locked(); G.goalShakeUntil = performance.now() + 500; bubble('잠겨 있어요. 열쇠를 먼저 찾아요!', 2000); }
-    else win();
-  }
+/* pencil box */
+const pencilSvg = (c) => `<svg viewBox="0 0 40 64" aria-hidden="true">
+  <rect x="10" y="20" width="20" height="41" rx="4" fill="${c}" stroke="${O}" stroke-width="2.5"/>
+  <path d="M10 22 L20 2 L30 22Z" fill="#f6d7a7" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M16.6 9 L20 2 L23.4 9Z" fill="${c}"/>
+  <path d="M16 27 v28" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round"/></svg>`;
+function renderPencils() {
+  const el = $('#pencils'); el.innerHTML = '';
+  PENCILS.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'pencil-btn'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', PENCIL_NAMES[i]);
+    b.setAttribute('aria-checked', String(save.pencil === c)); b.innerHTML = pencilSvg(c);
+    b.onclick = () => { save.pencil = c; persist(); SFX.tap(); if (G) G.cur = null; renderPencils(); };
+    el.appendChild(b);
+  });
 }
 
 /* ---------- Hint ---------- */
 function hintTarget() { return G.keyGot ? G.goal : G.key; }
 function showHint() {
   if (!G || G.won) return;
-  G.hintUntil = performance.now() + 2600; G.hintPath = pathTo(G, G.pos, hintTarget());
+  G.hintUntil = performance.now() + 2600; G.hintPath = pathTo(G, cellAt(G.pen.x, G.pen.y), hintTarget());
   if (G.w >= 2) G.hintPath = G.hintPath.slice(0, Math.max(4, Math.ceil(G.hintPath.length * .4)));
   SFX.tap();
 }
@@ -1164,7 +1205,8 @@ function updateHintBtn() {
 
 /* ---------- Win ---------- */
 function win() {
-  G.won = true; G.q = []; SFX.win();
+  G.won = true; G.auto = []; G.cur = null; drag = null; SFX.win();
+  G.winPath = pathTo(G, G.start, G.goal); G.winDur = Math.min(1800, 200 + G.winPath.length * 60); G.winAt = performance.now();
   const got = G.stars.filter(s => s.got).length;
   const rating = G.WD.stars ? Math.max(1, got) : 3;
   const k = G.w + '-' + G.s;
@@ -1186,7 +1228,7 @@ function win() {
     $('#win-next').textContent = last ? (lastWorld ? '처음으로' : '다음 세상') : '다음';
     $('#win').hidden = false;
     confetti();
-  }, 450);
+  }, G.winDur + 300);
 }
 $('#win-again').onclick = () => { SFX.tap(); startStage(G.w, G.s); };
 $('#win-next').onclick = () => {
@@ -1229,46 +1271,41 @@ function drawImg(im, x, y, size, rot = 0) {
   ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
   ctx.drawImage(im, -size / 2, -size / 2, size, size); ctx.restore();
 }
+let lastNow = 0;
 function update(now) {
-  if (G.anim) {
-    const t = (now - G.anim.start) / G.anim.dur;
-    if (t >= 1) { const to = G.anim.to; G.anim = null; arrive(to); }
+  const dt = Math.min(.05, (now - (lastNow || now)) / 1000); lastNow = now;
+  if (G.auto.length && !G.won) {
+    if (!G.cur) startStroke();
+    const [tx, ty] = G.auto[0];
+    const moved = penToward(tx, ty, Math.max(.02, dt * 1000 / G.WD.speed));
+    if (Math.hypot(tx - G.pen.x, ty - G.pen.y) < .03 || moved < 1e-3) G.auto.shift();
+    if (!G.auto.length && !drag) G.cur = null;
   }
-  if (!G.anim && G.q.length && !G.won) {
-    const d = G.q.shift();
-    if (isOpen(G.pos, d)) { G.anim = { from: G.pos, to: stepCell(G.pos, d), start: now, dur: G.WD.speed }; SFX.step(); }
-    else { G.q = []; G.qpos = G.pos; }
-  }
-  if (!G.anim && !G.q.length) G.qpos = G.pos;
-  // a fast stroke can outrun the friend: keep walking toward where the finger/pencil is
-  if (stroke.length && !G.won && G.q.length < 2) followStroke();
   if (G.WD.autoHint && !G.won && now - G.lastInput > G.WD.autoHint && now > G.hintUntil + 4000) {
-    G.hintUntil = now + 2600; G.hintPath = pathTo(G, G.pos, hintTarget());
+    G.hintUntil = now + 2600; G.hintPath = pathTo(G, cellAt(G.pen.x, G.pen.y), hintTarget());
   }
 }
+function drawTip(now) {
+  const s = G.s, x = G.pen.x * s, y = G.pen.y * s, col = save.pencil;
+  if (!G.strokes.length || now < G.nudgeUntil) {         // "start here" ripple
+    const k = (now % 1100) / 1100;
+    ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = col; ctx.lineWidth = s * .07;
+    ctx.beginPath(); ctx.arc(x, y, s * (.3 + .4 * k), 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  if (!G.strokes.length) return;
+  ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, s * .05);
+  ctx.beginPath(); ctx.arc(x, y, Math.max(4, s * G.penW * .5), 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+}
 function draw(now) {
-  const { s, dpr, WD } = G, t = WD.t;
+  const { s, dpr, WD } = G;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  let shake = 0;
-  if (now < G.shakeUntil) shake = Math.sin(now / 18) * s * .06;
+  const shake = now < G.shakeUntil ? Math.sin(now / 18) * s * .06 : 0;
   ctx.setTransform(dpr, 0, 0, dpr, shake * dpr, 0);
   ctx.drawImage(staticLayer, 0, 0, G.cw, G.ch);
+  ctx.drawImage(inkLayer, 0, 0, G.cw, G.ch);      // pencil lines sit on the paper, under the walls
+  ctx.drawImage(wallLayer, 0, 0, G.cw, G.ch);
   ctx.translate(G.m, G.m);
-
-  let [px, py] = cellXY(G.pos), hop = 0;
-  if (G.anim) {
-    const k = Math.min(1, (now - G.anim.start) / G.anim.dur), e = ease(k);
-    const [ax, ay] = cellXY(G.anim.from), [bx, by] = cellXY(G.anim.to);
-    px = ax + (bx - ax) * e; py = ay + (by - ay) * e; hop = Math.sin(k * Math.PI) * s * .12;
-  }
-
-  if (G.trail.length > 1) {
-    ctx.save(); ctx.strokeStyle = t.trail; ctx.globalAlpha = .38; ctx.lineWidth = s * .2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath();
-    G.trail.forEach((c, i) => { const [x, y] = cellXY(c); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-    ctx.lineTo(px, py); ctx.stroke(); ctx.restore();
-  }
 
   if (now < G.hintUntil && G.hintPath && G.hintPath.length > 1) {
     const fade = Math.min(1, (G.hintUntil - now) / 500);
@@ -1280,19 +1317,24 @@ function draw(now) {
 
   for (const st of G.stars) if (!st.got) { const [x, y] = cellXY(st.i); drawImg(IMG.star, x, y + Math.sin(now / 300 + st.i) * s * .05, s * .66, Math.sin(now / 500 + st.i) * .15); }
   if (G.key != null && !G.keyGot) { const [x, y] = cellXY(G.key); drawImg(IMG.key, x, y + Math.sin(now / 280) * s * .05, s * .7, Math.sin(now / 400) * .25); }
-
   {
     const [gx, gy] = cellXY(G.goal);
     let rot = Math.sin(now / 350) * .08; if (now < G.goalShakeUntil) rot = Math.sin(now / 25) * .25;
-    const sc = 1 + Math.sin(now / 400) * .04;
-    drawImg(G.goalImg, gx, gy, s * .9 * sc, rot);
+    drawImg(G.goalImg, gx, gy, s * .9 * (1 + Math.sin(now / 400) * .04), rot);
     if (!G.keyGot) drawImg(IMG.lock, gx + s * .26, gy + s * .24, s * .42);
   }
 
-  const breathe = G.anim ? 1 : 1 + Math.sin(now / 420) * .03;
-  drawImg(G.heroImg, px, py - hop, s * .92 * breathe);
+  // the friend waits at the start; when the way is drawn it runs along it
+  let [hx, hy] = cellXY(G.start), hop = 0;
+  if (G.winAt && G.winPath.length > 1) {
+    const P = G.winPath, k = Math.max(0, Math.min(1, (now - G.winAt) / G.winDur)) * (P.length - 1);
+    const i = Math.min(P.length - 2, Math.floor(k)), f = k - i;
+    const [ax, ay] = cellXY(P[i]), [bx, by] = cellXY(P[i + 1]);
+    hx = ax + (bx - ax) * f; hy = ay + (by - ay) * f; hop = Math.abs(Math.sin(k * Math.PI)) * s * .15;
+  }
 
   if (WD.fog && fogLayer) {
+    const lx = G.winAt ? hx : G.pen.x * s, ly = G.winAt ? hy : G.pen.y * s;
     const fc = fogLayer.getContext('2d');
     fc.setTransform(dpr, 0, 0, dpr, 0, 0);
     fc.globalCompositeOperation = 'source-over';
@@ -1302,15 +1344,17 @@ function draw(now) {
     fc.translate(G.m, G.m);
     fc.fillStyle = 'rgba(0,0,0,.5)';
     for (let i = 0; i < G.visited.length; i++) if (G.visited[i]) { const x = i % G.cols, y = (i / G.cols) | 0; fc.fillRect(x * s - s * .1, y * s - s * .1, s * 1.2, s * 1.2); }
-    const R = s * 2.8, grd = fc.createRadialGradient(px, py, R * .35, px, py, R);
+    const R = s * 2.8, grd = fc.createRadialGradient(lx, ly, R * .35, lx, ly, R);
     grd.addColorStop(0, 'rgba(0,0,0,1)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
-    fc.fillStyle = grd; fc.beginPath(); fc.arc(px, py, R, 0, TAU); fc.fill();
+    fc.fillStyle = grd; fc.beginPath(); fc.arc(lx, ly, R, 0, TAU); fc.fill();
     ctx.save(); ctx.setTransform(1, 0, 0, 1, shake * dpr, 0); ctx.drawImage(fogLayer, 0, 0); ctx.restore();
     const [gx, gy] = cellXY(G.goal), tw = .5 + .5 * Math.sin(now / 300);
     ctx.save(); ctx.globalAlpha = .55 + .45 * tw; ctx.fillStyle = '#ffd23f';
     ctx.beginPath(); ctx.arc(gx, gy, s * (.12 + .06 * tw), 0, TAU); ctx.fill(); ctx.restore();
-    drawImg(G.heroImg, px, py - hop, s * .92 * breathe);
   }
+
+  drawImg(G.heroImg, hx, hy - hop, s * .86 * (1 + Math.sin(now / 420) * .03));
+  if (!G.winAt) drawTip(now);
 
   for (let i = G.parts.length - 1; i >= 0; i--) {
     const p = G.parts[i]; p.x += p.vx; p.y += p.vy; p.vy += s * .004; p.life -= .025;
@@ -1336,6 +1380,7 @@ $('#pg-first').innerHTML = ICON.back2; $('#pg-last').innerHTML = ICON.fwd2;
 $('#btn-hint').innerHTML = ICON.hint; $('#btn-restart').innerHTML = ICON.restart;
 const paintSound = () => { $('#btn-sound').innerHTML = save.sound ? ICON.soundOn : ICON.soundOff; };
 paintSound();
+renderPencils();
 $('#stages-back').onclick = () => { SFX.tap(); renderHome(); };
 $('#game-back').onclick = () => { SFX.tap(); const w = G ? G.w : curWorld, s = G ? G.s : 0; G = null; openWorld(w, Math.floor(s / PAGE)); };
 $('#btn-hint').onclick = () => { audio(); showHint(); };
@@ -1347,7 +1392,7 @@ window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTi
 // test hook: lets automated checks drive a stage
 window.mazeon = {
   start: startStage, look, get state() { return G; },
-  solve() { if (!G || G.won) return; for (const c of pathTo(G, G.qpos, hintTarget()).slice(1)) { const d = DIRS.find(d => stepCell(G.qpos, d) === c && isOpen(G.qpos, d)); G.q.push(d); G.qpos = c; } }
+  solve() { if (!G || G.won || G.auto.length) return; const from = cellAt(G.pen.x, G.pen.y); G.auto.push(center(from)); for (const c of pathTo(G, from, hintTarget()).slice(1)) G.auto.push(center(c)); G.autoCell = hintTarget(); }
 };
 
 function boot(data) {
