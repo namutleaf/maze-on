@@ -56,7 +56,7 @@ With "친구 고르기" on the home or stage screen, the child picks one friend 
 A separate card at the bottom of the home screen. Join numbered dots in order with a finger or Apple Pencil; going back to dot 1 closes the shape, and the real picture fades in with its name ("도토리예요!").
 - Age tabs: 3살 (4–6 big dots), 4–5살 (6–10), 6–7살 (10–16), 8–9살 (16–26), 10살 (26–40).
 - 16 pictures (house, gift, cheese, shell, igloo, treasure chest, watermelon, corn, fish, strawberry, milk, acorn, honey pot, carrot, rocket, star). Each is an outline path; its corners are kept as dots and the rest are spread evenly along the outline, so one picture works for any dot count. Pictures that need many corners (star, rocket) only appear from 4–5살 up.
-- Drag from the last dot (a dashed line follows the finger), or just tap the next dot. For 3살 and 4–5살 the next dot always glows; for older kids it glows after 5 seconds without progress.
+- Draw freely like a colored pencil on paper: lines are not straightened or snapped, wobbles stay, and you can lift and continue anywhere. Touching the next dot with the line counts it. For 3살 and 4–5살 the next dot always glows; for older kids it glows after 5 seconds without progress.
 - Calm mode applies here too. Progress per age tab is saved in the browser.
 
 ## Calm mode (순한 모드)
