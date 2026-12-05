@@ -63,10 +63,12 @@ A separate card at the bottom of the home screen. Join numbered dots in order wi
 - Calm mode applies here too. Progress per age tab is saved in the browser.
 
 ## Bonus: tracing Korean words (따라쓰기)
-Another card on the home screen. A word appears as light gray letters in notebook boxes (with a dashed cross), with its picture and a 🔊 button that reads it aloud. The child colors over the gray letters with a pencil.
+Another card on the home screen. A word appears in notebook boxes (with a dashed cross), with its picture, a 🔊 button that reads it aloud and a "👀 순서 보기" button that animates the stroke order of the current letter.
 - Tabs: 한 글자 (곰, 별, 달, 해, 집, ...), 두 글자 (사과, 토끼, 우유, 나비, ...), 세 글자 (고양이, 병아리, 바나나, 옥수수, ...). Every word has a picture.
-- A box is judged only when the finger lifts (never mid-stroke). It counts as written when about 80% of the letter is covered, every part of the letter (each ㄱ, ㅏ, ㅇ ...) is at least 70% covered, and most of the pencil is on the letter. Coloring the whole box does not count; the child is asked to clear it with the restart button (which glows) and write again. Stroke order is not checked.
-- Each written box shows the letter in the pencil color with a star; when all are written, the word is read aloud and the next-word button appears.
+- Letters are not drawn from a font: each syllable is split into its jamo (initial, vowel, final; double consonants and mixed vowels like ㅘ ㅟ are built from two parts), and each jamo is defined as strokes in the order children learn (top to bottom, left to right). The syllable layout depends on the vowel (standing, lying or mixed) and on whether there is a final consonant; letters with a final consonant get thinner strokes.
+- Writing is limited to stroke order: the stroke to write now shows a pulsing green start dot, a dashed middle line, an arrow at the end and its number (the remaining strokes show their numbers in gray). A stroke counts only if it starts on the green dot, stays near the line (going forward, no skipping ahead) and reaches the end. Starting elsewhere draws nothing; leaving the line or lifting early erases that try with a short hint ("초록 점에서 시작해요", "선을 따라 천천히 그려요", "끝까지 이어서 그려요"). The child's own wobbly pencil line is kept for every accepted stroke.
+- If the child waits 3.5 seconds, a pencil dot shows how the current stroke goes.
+- When every stroke of every letter is written, the word is read aloud and the next-word button appears.
 
 ## Reading aloud
 점잇기 and 따라쓰기 read words with the device's Korean voice (Web Speech API). iPad/iPhone Safari only allows speech inside a real tap, so speech is queued and spoken on the next touchend/click (or after 1.5 s on desktops). If the device has no Korean voice, nothing is read (an English voice reading Hangul sounds wrong and scary). The parents' box on the home screen has a "🔊 목소리 확인" button that speaks a test line and shows which Korean voice was found and whether it started, finished or failed.
