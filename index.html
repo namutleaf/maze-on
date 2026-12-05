@@ -2000,9 +2000,11 @@ function say(text, done, report) {
     if (ss.speaking || ss.pending) ss.cancel();   // cancel() right before speak() can swallow it on iOS, so only when needed
     if (ss.paused) ss.resume();
     if (!koVoice) pickVoice();
+    // without a Korean voice the device reads Hangul with an English voice, which sounds scary: stay quiet
+    if (!koVoice) { end('한국어 목소리가 없어 읽지 않았어요'); return; }
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; if (koVoice) u.voice = koVoice;
-    u.pitch = 1.45; u.rate = .8; u.volume = 1;
+    u.lang = 'ko-KR'; u.voice = koVoice;
+    u.pitch = 1.1; u.rate = .9; u.volume = 1;
     u.onstart = () => report && report('읽는 중…');
     u.onend = () => end('다 읽었어요');
     u.onerror = (e) => end('오류: ' + (e.error || '알 수 없음'));
@@ -2214,7 +2216,21 @@ function traceMasks() {
     g.lineWidth = 14; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.strokeText(ch, 50, 54);
     const f = g.getImageData(0, 0, n, n).data, near = new Uint8Array(n * n);
     for (let i = 0; i < n * n; i++) near[i] = f[i * 4 + 3] > 60 ? 1 : 0;
-    return { ch, pts, near, hit: new Uint8Array(pts.length), got: 0, on: 0, off: 0, done: false };
+    // split the letter into its parts (ㄱ, ㅏ, ㅇ ...) so every part has to be written, not just most of the letter
+    const comp = new Int16Array(pts.length).fill(-1), idx = new Map(pts.map((q, i) => [q[0] * 1000 + q[1], i])), sizes = [];
+    for (let i = 0; i < pts.length; i++) {
+      if (comp[i] >= 0) continue;
+      const c = sizes.length, stack = [i]; comp[i] = c; let sz = 0;
+      while (stack.length) {
+        const j = stack.pop(); sz++;
+        for (const dx of [-2, 0, 2]) for (const dy of [-2, 0, 2]) {
+          const k = idx.get((pts[j][0] + dx) * 1000 + pts[j][1] + dy);
+          if (k != null && comp[k] < 0) { comp[k] = c; stack.push(k); }
+        }
+      }
+      sizes.push(sz);
+    }
+    return { ch, pts, near, comp, sizes, compHit: new Array(sizes.length).fill(0), hit: new Uint8Array(pts.length), got: 0, on: 0, off: 0, done: false };
   });
   // replay ink already drawn (layout changes) against fresh masks
   for (const st of TR.strokes) for (let i = 1; i < st.length; i++) traceMark(st[i - 1], st[i]);
@@ -2252,7 +2268,7 @@ function traceInk(a, b) {
 function traceMark(a, b) {
   if (!TR.boxes.length) return;
   const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 100 / 2));
-  const span = 1 + TR.gap / TR.bs, R2 = 7.5 * 7.5;   // pencil reach in box units (0..100)
+  const span = 1 + TR.gap / TR.bs, R2 = 6 * 6;   // pencil reach in box units (0..100)
   for (let s = 0; s <= steps; s++) {
     const ux = a[0] + (b[0] - a[0]) * s / steps, uy = a[1] + (b[1] - a[1]) * s / steps;
     const i = Math.floor(ux), B = TR.boxes[i]; if (!B || B.done) continue;
@@ -2263,13 +2279,19 @@ function traceMark(a, b) {
     for (let k = 0; k < B.pts.length; k++) {
       if (B.hit[k]) continue;
       const dx = B.pts[k][0] - lx, dy = B.pts[k][1] - ly;
-      if (dx * dx + dy * dy <= R2) { B.hit[k] = 1; B.got++; }
-    }
-    if (!B.done && B.got >= B.pts.length * .72) {
-      if (B.off <= B.on * .45) traceBoxDone(i);   // mostly on the letter, not a whole-box scribble
-      else if (!B.warned) { B.warned = true; traceBubble('글자 밖을 많이 칠했어요. 지우고 다시 써 봐요', 3200); $('#trace-restart').classList.add('glow'); }
+      if (dx * dx + dy * dy <= R2) { B.hit[k] = 1; B.got++; B.compHit[B.comp[k]]++; }
     }
   }
+}
+// judged only when the finger lifts, so a box never finishes in the middle of a stroke
+function traceCheck() {
+  TR.boxes.forEach((B, i) => {
+    if (B.done || !B.pts.length) return;
+    const partsOk = B.sizes.every((sz, c) => sz < 8 || B.compHit[c] >= sz * .7);
+    if (B.got < B.pts.length * .8 || !partsOk) return;
+    if (B.off <= B.on * .45) traceBoxDone(i);   // mostly on the letter, not a whole-box scribble
+    else if (!B.warned) { B.warned = true; traceBubble('글자 밖을 많이 칠했어요. 지우고 다시 써 봐요', 3200); $('#trace-restart').classList.add('glow'); }
+  });
 }
 function traceBoxDone(i) {
   const B = TR.boxes[i]; B.done = true; B.doneAt = performance.now();
@@ -2339,7 +2361,11 @@ function drawTrace(now) {
       if (TR.finished) break;
     }
   });
-  const up = (e) => { if (TR && TR.ptr && TR.ptr.id === e.pointerId) TR.ptr = null; };
+  const up = (e) => {
+    if (!TR || !TR.ptr || TR.ptr.id !== e.pointerId) return;
+    TR.ptr = null;
+    if (!TR.finished) { traceCheck(); flushSay(); }   // still inside the lift, so iPad lets it speak
+  };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 })();
 $('#trace-back').innerHTML = ICON.back; $('#trace-restart').innerHTML = ICON.restart;
@@ -2354,7 +2380,7 @@ $('#trace-next').onclick = () => { if (!TR || performance.now() < TR.readyAt) re
 $('#voice-test').onclick = () => {
   audio(); pickVoice();
   let n = 0; try { n = speechSynthesis.getVoices().length; } catch (e) {}
-  const head = `한국어 목소리: ${koVoice ? koVoice.name : '못 찾음'} (전체 ${n}개)`;
+  const head = koVoice ? `한국어 목소리: ${koVoice.name}` : `한국어 목소리가 없어요 (목소리 ${n}개 중). 설정 › 손쉬운 사용 › 읽기 및 말하기 › 음성 › 한국어에서 받을 수 있어요`;
   const st = $('#voice-status'); st.textContent = head;
   say('안녕! 같이 놀자', null, (msg) => { st.textContent = `${head} · ${msg}`; });
 };
