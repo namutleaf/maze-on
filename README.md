@@ -55,7 +55,9 @@ With "친구 고르기" on the home or stage screen, the child picks one friend 
 ## Bonus: connect the dots (점잇기)
 A separate card at the bottom of the home screen. Join numbered dots in order with a finger or Apple Pencil; going back to dot 1 closes the shape, and the real picture fades in with its name ("도토리예요!").
 - Age tabs: 3살 (4–6 big dots), 4–5살 (6–10), 6–7살 (10–16), 8–9살 (16–26), 10살 (26–40).
-- 16 pictures (house, gift, cheese, shell, igloo, treasure chest, watermelon, corn, fish, strawberry, milk, acorn, honey pot, carrot, rocket, star). Each is an outline path; its corners are kept as dots and the rest are spread evenly along the outline, so one picture works for any dot count. Pictures that need many corners (star, rocket) only appear from 4–5살 up.
+- 60 pictures: 16 from the maze art (house, gift, carrot, fish, rocket, star, ...) and 44 drawn straight from their own outline (heart, apple, balloon, moon, cloud, sun, tree, mushroom, ice cream, cupcake, tulip, leaf, pear, banana, kite, bell, crown, gem, sailboat, car, whale, duck, butterfly, cat, bunny, bear, ghost, pencil, lemon, egg, hat, sock, T-shirt, cup, lightning, drop, flower, tent, pizza, candy, letter, cactus, cookie, sparkle star). Drawn pictures get a fill color from a few choices, details and often a smiling face.
+- Each picture is an outline path; its corners are kept as dots and the rest are spread evenly along the outline, so one picture works for any dot count. Pictures that need many corners only appear in older tabs (33 pictures in 3살, 56 in 4–5살, all 60 from 6–7살).
+- When the shape closes, the word (for example "연필") shows big in the middle for about a second, then the picture appears.
 - Draw freely like a colored pencil on paper: lines are not straightened or snapped, wobbles stay, and you can lift and continue anywhere. Touching the next dot with the line counts it. For 3살 and 4–5살 the next dot always glows; for older kids it glows after 5 seconds without progress.
 - Calm mode applies here too. Progress per age tab is saved in the browser.
 
