@@ -1878,7 +1878,7 @@ function drawDots(now) {
     let ux = p[0] - D.cx, uy = p[1] - D.cy; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l;
     const lx = x + ux * (R + fs * .85), ly = y + uy * (R + fs * .75);
     c.lineWidth = 4; c.strokeStyle = '#fffdf7'; c.strokeText(String(i + 1), lx, ly);
-    c.fillStyle = i === target ? '#e0457b' : on ? '#9a8fae' : '#3a2e4a'; c.fillText(String(i + 1), lx, ly);
+    c.fillStyle = on ? '#9a8fae' : '#3a2e4a'; c.fillText(String(i + 1), lx, ly);
   });
   c.restore();
 }
