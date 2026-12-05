@@ -62,6 +62,15 @@ A separate card at the bottom of the home screen. Join numbered dots in order wi
 - Draw freely like a colored pencil on paper: lines are not straightened or snapped, wobbles stay, and you can lift and continue anywhere. Touching the next dot with the line counts it. For 3살 and 4–5살 the next dot always glows; for older kids it glows after 5 seconds without progress.
 - Calm mode applies here too. Progress per age tab is saved in the browser.
 
+## Bonus: tracing Korean words (따라쓰기)
+Another card on the home screen. A word appears as light gray letters in notebook boxes (with a dashed cross), with its picture and a 🔊 button that reads it aloud. The child colors over the gray letters with a pencil.
+- Tabs: 한 글자 (곰, 별, 달, 해, 집, ...), 두 글자 (사과, 토끼, 우유, 나비, ...), 세 글자 (고양이, 병아리, 바나나, 옥수수, ...). Every word has a picture.
+- A box counts as written when about 72% of its letter is covered and most of the pencil is on the letter. Coloring the whole box does not count; the child is asked to clear it with the restart button (which glows) and write again. Stroke order is not checked.
+- Each written box shows the letter in the pencil color with a star; when all are written, the word is read aloud and the next-word button appears.
+
+## Reading aloud
+점잇기 and 따라쓰기 read words with the device's Korean voice (Web Speech API). iPad/iPhone Safari only allows speech inside a real tap, so speech is queued and spoken on the next touchend/click (or after 1.5 s on desktops). The parents' box on the home screen has a "🔊 목소리 확인" button that speaks a test line and shows which Korean voice was found and whether it started, finished or failed.
+
 ## Calm mode (순한 모드)
 A checkbox on the home screen and the stage screen (both stay in sync). When it is on, success has no confetti, sparkle bursts, hopping or popping animations, and no screen shaking. The fanfare becomes one soft sound. Good for kids who are sensitive to stimulation. The setting is saved in the browser.
 
