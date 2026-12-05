@@ -72,6 +72,27 @@ Another card on the home screen. A word appears in notebook boxes (with a dashed
 - When every stroke of every letter is written, the word is read aloud and the next-word button appears.
 - The grid button (top right) lists every letter or word of each tab, so a child can go straight to, say, ㄹ or 고양이. Nothing is locked; written ones get a star.
 
+## Bonus: coloring book (색칠공부)
+Another card on the home screen.
+- Picture tabs:
+  - 쉬운 그림: 43 simple shapes with one or a few areas.
+  - 친구들: the 12 friends.
+  - 먹을 것·물건: 21 rewards and things.
+  - 그림 장면: 24 scenes for older children. Each puts a friend and something it likes in a field, at the beach, under the night sky or on a snowy day, with 20–55 areas.
+- Every picture is made from the game's own drawings by taking the colors out. Lines stay dark, shapes turn white, and filled shapes that had no outline get one.
+- The page is split into areas at the lines (a flood fill at 1024×1024). A stroke colors only the area it started in, so color never runs over a line. A stroke that starts on a line goes to the nearest area.
+- Tools:
+  - ✏️ 색연필: grainy colored pencil, drawn as one continuous line per stroke.
+  - 🪣 채우기: one tap fills a whole area, for the youngest.
+  - 🧽 지우개: rubs color out.
+  - ↩︎ 되돌리기: undoes the last 6 steps. The restart button clears the page, and that can be undone too.
+- 13 pencils. A small example picture (the original colors) sits next to the tools.
+- "다 칠했어요" celebrates, reads the name aloud and marks the picture as done. In the grid picker, a done picture shows the child's own coloring as its thumbnail.
+- Work is kept:
+  - Each page is saved in the browser's IndexedDB, so it is still there after closing the app.
+  - Thumbnails are kept in localStorage.
+- Apple Pencil wins over a resting palm, as in the other games.
+
 ## Reading aloud
 점잇기 and 따라쓰기 read words with the device's Korean voice (Web Speech API). iPad/iPhone Safari only allows speech inside a real tap, so speech is queued and spoken on the next touchend/click (or after 1.5 s on desktops). If the device has no Korean voice, nothing is read (an English voice reading Hangul sounds wrong and scary). The parents' box on the home screen has a "🔊 목소리 확인" button that speaks a test line and shows which Korean voice was found and whether it started, finished or failed.
 
