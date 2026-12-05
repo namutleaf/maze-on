@@ -114,6 +114,24 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .stage-btn img.face { width: 50%; }
 .stage-btn .num { font-size: 20px; line-height: 1; color: var(--world-accent); font-variant-numeric: tabular-nums; }
 .stage-btn .stars-row svg { width: 14px; height: 14px; }
+.stage-btn .place { font-family: var(--font-body); font-size: 12px; color: var(--ink-soft); line-height: 1.1; }
+.pick-btn { align-self: center; display: flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border-radius: 99px; background: var(--paper); box-shadow: 0 4px 0 var(--shadow); font-size: 19px; }
+.pick-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+.pick-btn img, .pick-btn .dice { width: 46px; height: 46px; }
+.dice { display: grid; place-items: center; border-radius: 14px; background: var(--sun); font-family: var(--font-display); font-size: 28px; color: var(--ink); }
+.picker-card { width: min(560px, 100%); max-height: calc(100% - 32px); overflow-y: auto; background: var(--paper); border-radius: 28px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 40px var(--shadow); }
+.picker-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.picker-head img { width: 64px; }
+.picker-card h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; margin: 0; }
+.picker-card h4 { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0 0 8px; }
+.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.pick-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 18px; background: #f4f1f8; font-size: 13px; min-width: 0; }
+.pick-tile img, .pick-tile .dice { width: 52px; height: 52px; }
+.pick-tile span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pick-tile[aria-pressed="true"] { background: var(--sun); box-shadow: inset 0 0 0 3px var(--ink); }
+.picker-card .win-btns { position: sticky; bottom: -18px; background: var(--paper); padding-block: 8px 0; }
+.win-btns button { transition: opacity .3s; }
+.win-btns.arming button { opacity: .4; pointer-events: none; }
 .stage-btn.locked { background: rgba(255,255,255,.55); box-shadow: 0 6px 0 rgba(58,46,74,.12); cursor: default; }
 .stage-btn.locked img.face { filter: grayscale(1); opacity: .3; }
 .stage-btn.locked .num { color: var(--ink-soft); }
@@ -197,6 +215,7 @@ body.calm .win-card h3 { color: var(--ink); }
       <div class="hero-pics" id="hero-pics"></div>
     </div>
     <p class="tagline">친구를 도와 길을 찾아 주세요!</p>
+    <button class="pick-btn" id="pick-home"></button>
     <div class="worlds" id="world-list"></div>
     <div class="parents">
       <b>부모님께</b> · 세상마다 1,000단계가 있고, 단계마다 미로와 친구 모습이 달라요. 같은 단계는 언제 해도 같은 미로예요.
@@ -215,6 +234,7 @@ body.calm .win-card h3 { color: var(--ink); }
   <div class="stages-inner">
     <div class="world-intro"><img id="stages-pic" alt=""><p id="stages-desc"></p></div>
     <button class="continue" id="btn-continue"></button>
+    <button class="pick-btn" id="pick-stages"></button>
     <div class="pager">
       <button class="icon-btn" id="pg-first" aria-label="10쪽 앞으로"></button>
       <button class="icon-btn" id="pg-prev" aria-label="앞 쪽"></button>
@@ -255,6 +275,14 @@ body.calm .win-card h3 { color: var(--ink); }
       <button id="win-again">다시</button>
       <button id="win-next" class="primary">다음</button>
     </div>
+  </div>
+</div>
+<div class="overlay" id="picker" hidden>
+  <div class="picker-card" role="dialog" aria-labelledby="picker-title">
+    <div class="picker-head"><img id="picker-preview" alt="" hidden><h3 id="picker-title">누구랑 갈까요?</h3></div>
+    <div class="picker-grid" id="picker-grid"></div>
+    <div id="acc-wrap" hidden><h4>꾸미기</h4><div class="picker-grid small" id="acc-row"></div></div>
+    <div class="win-btns"><button id="picker-cancel">그만</button><button id="picker-done" class="primary">이 친구로 할래요</button></div>
   </div>
 </div>
 <canvas id="confetti" hidden></canvas>
@@ -377,6 +405,34 @@ const ART = {
     <circle cx="41" cy="51" r="3" fill="#fff"/><circle cx="65" cy="51" r="3" fill="#fff"/>
     ${smile(50, 74, 7)}${cheeks(26, 74, 68)}` },
 
+  ant: { anchor: { x: 50, y: 22 }, pals: [{ body: '#e0533d', dark: '#b33a28' }, { body: '#6b5242', dark: '#4a382c' }, { body: '#f0a030', dark: '#c47a14' }],
+    svg: (p) => `
+    <path d="M40 26 Q32 10 22 10 M60 26 Q68 10 78 10" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="22" cy="10" r="5" fill="${p.body}" stroke="${O}" stroke-width="2.5"/><circle cx="78" cy="10" r="5" fill="${p.body}" stroke="${O}" stroke-width="2.5"/>
+    <path d="M32 80 l-14 8 M68 80 l14 8 M36 88 l-10 8 M64 88 l10 8" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="50" cy="86" rx="20" ry="11" fill="${p.dark}" stroke="${O}" stroke-width="3"/>
+    <circle cx="50" cy="50" r="30" fill="${p.body}" stroke="${O}" stroke-width="3"/>
+    <ellipse cx="39" cy="50" rx="8" ry="9" fill="#fff"/><ellipse cx="61" cy="50" rx="8" ry="9" fill="#fff"/>
+    ${eyes(40, 62, 51, 4.4)}${smile(50, 63, 6)}${cheeks(29, 71, 61)}` },
+  mouse: { anchor: { x: 50, y: 36 }, pals: [{ fur: '#bdb8c8', inner: '#ffb3c7' }, { fur: '#ffffff', inner: '#ffb3c7' }, { fur: '#e2c7a3', inner: '#ff9fb4' }],
+    svg: (p) => `
+    <circle cx="24" cy="34" r="17" fill="${p.fur}" stroke="${O}" stroke-width="3"/><circle cx="76" cy="34" r="17" fill="${p.fur}" stroke="${O}" stroke-width="3"/>
+    <circle cx="24" cy="34" r="10" fill="${p.inner}"/><circle cx="76" cy="34" r="10" fill="${p.inner}"/>
+    <ellipse cx="50" cy="62" rx="30" ry="27" fill="${p.fur}" stroke="${O}" stroke-width="3"/>
+    ${eyes(39, 61, 58, 4.5)}
+    <circle cx="50" cy="69" r="4" fill="#ff7fa3"/>
+    <path d="M44 75 Q47 78 50 75 Q53 78 56 75" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M36 68 h-18 M36 73 l-16 4 M64 68 h18 M64 73 l16 4" stroke="${O}" stroke-width="2" stroke-linecap="round"/>${cheeks(30, 70, 68)}` },
+  sheep: { anchor: { x: 50, y: 14 }, pals: [{ wool: '#ffffff', face: '#f3dcc2' }, { wool: '#fff6e0', face: '#d9b48f' }, { wool: '#ffe6ef', face: '#f3dcc2' }],
+    svg: (p) => `
+    ${[[30, 30], [50, 22], [70, 30], [22, 50], [78, 50], [28, 70], [50, 78], [72, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="${p.wool}" stroke="${O}" stroke-width="3"/>`).join('')}
+    <circle cx="50" cy="50" r="30" fill="${p.wool}"/>
+    <ellipse cx="22" cy="52" rx="10" ry="6" fill="${p.face}" stroke="${O}" stroke-width="2.5" transform="rotate(-20 22 52)"/>
+    <ellipse cx="78" cy="52" rx="10" ry="6" fill="${p.face}" stroke="${O}" stroke-width="2.5" transform="rotate(20 78 52)"/>
+    <ellipse cx="50" cy="56" rx="20" ry="22" fill="${p.face}" stroke="${O}" stroke-width="3"/>
+    ${eyes(42, 58, 52, 4)}
+    <ellipse cx="50" cy="64" rx="4" ry="3" fill="${O}"/>${smile(50, 69, 4)}${cheeks(37, 63, 62)}` },
+
   /* ---- goals ---- */
   carrot: { pals: [{}], svg: () => `
     <ellipse cx="42" cy="22" rx="7" ry="15" fill="#5cc46b" stroke="${O}" stroke-width="2.5" transform="rotate(-25 42 22)"/>
@@ -457,6 +513,51 @@ const ART = {
     </g>
     <circle cx="42" cy="48" r="3" fill="${O}"/><circle cx="58" cy="48" r="3" fill="${O}"/>${smile(50, 54, 4)}` },
 
+  house: { pals: [{ roof: '#ff6f91' }, { roof: '#5bb7f0' }, { roof: '#ff9f1c' }], svg: (p) => `
+    <rect x="62" y="16" width="10" height="22" fill="#c98652" stroke="${O}" stroke-width="3"/>
+    <rect x="22" y="44" width="56" height="44" rx="4" fill="#fff4dc" stroke="${O}" stroke-width="3"/>
+    <path d="M12 48 L50 14 L88 48 Z" fill="${p.roof}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="42" y="62" width="16" height="26" rx="3" fill="#c98652" stroke="${O}" stroke-width="3"/><circle cx="54" cy="76" r="1.8" fill="${O}"/>
+    <rect x="28" y="54" width="10" height="10" rx="2" fill="#9fd8ff" stroke="${O}" stroke-width="2.5"/><rect x="62" y="54" width="10" height="10" rx="2" fill="#9fd8ff" stroke="${O}" stroke-width="2.5"/>
+    <path d="M8 88 H92" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` },
+  cookie: { pals: [{}], svg: () => `
+    <path d="M50 12 A38 38 0 1 0 88 52 A10 10 0 0 1 76 40 A10 10 0 0 1 62 24 A10 10 0 0 1 50 12Z" fill="#e3a857" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    ${[[28, 38], [42, 28], [26, 62], [62, 74], [42, 80], [74, 64]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="3.2" fill="#6b4226"/>`).join('')}
+    <circle cx="42" cy="54" r="3" fill="${O}"/><circle cx="58" cy="54" r="3" fill="${O}"/>${smile(50, 62, 5)}` },
+  cheese: { pals: [{}], svg: () => `
+    <path d="M10 72 L78 26 Q90 32 90 46 L90 84 L10 84 Z" fill="#ffd23f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M10 72 L90 46" stroke="#e8b400" stroke-width="3"/>
+    <circle cx="34" cy="74" r="5" fill="#f2b800"/><circle cx="64" cy="70" r="6.5" fill="#f2b800"/><circle cx="80" cy="78" r="3.5" fill="#f2b800"/><circle cx="70" cy="40" r="3.5" fill="#f2b800"/>` },
+  treasure: { pals: [{}], svg: () => `
+    <path d="M16 46 Q16 22 50 22 Q84 22 84 46 Z" fill="#b5793f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="16" y="46" width="68" height="40" rx="4" fill="#c98652" stroke="${O}" stroke-width="3"/>
+    <path d="M18 46 H82 M30 24 V84 M70 24 V84" stroke="#ffd23f" stroke-width="5"/>
+    <rect x="42" y="40" width="16" height="18" rx="3" fill="#ffd23f" stroke="${O}" stroke-width="2.5"/><circle cx="50" cy="48" r="2.5" fill="${O}"/>
+    <path d="M82 8 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#ffd23f" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` },
+  milk: { pals: [{}], svg: () => `
+    <rect x="38" y="8" width="24" height="10" rx="3" fill="#5bb7f0" stroke="${O}" stroke-width="3"/>
+    <path d="M40 18 H60 V28 Q72 36 72 50 V84 Q72 92 64 92 H36 Q28 92 28 84 V50 Q28 36 40 28 Z" fill="#ffffff" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="30" y="54" width="40" height="24" fill="#cfeaff"/>
+    <path d="M36 58 q6 -3 8 4 q-2 6 -8 3z M56 66 q7 -2 8 5 q-4 4 -9 0z" fill="${O}"/>
+    <circle cx="44" cy="40" r="2.6" fill="${O}"/><circle cx="56" cy="40" r="2.6" fill="${O}"/>${smile(50, 45, 4)}` },
+  flag: { pals: [{}], svg: () => `
+    <defs><clipPath id="fl"><path d="M26 12 Q50 4 84 14 V52 Q50 42 26 50 Z"/></clipPath></defs>
+    <path d="M24 94 V8" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M26 12 Q50 4 84 14 V52 Q50 42 26 50 Z" fill="#ffffff"/>
+    <g clip-path="url(#fl)">${Array.from({ length: 56 }, (_, n) => { const i = n % 8, j = (n / 8) | 0; return (i + j) % 2 ? `<rect x="${26 + i * 8}" y="${4 + j * 8}" width="8" height="8" fill="${O}"/>` : ''; }).join('')}</g>
+    <path d="M26 12 Q50 4 84 14 V52 Q50 42 26 50 Z" fill="none" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="24" cy="8" r="5" fill="#ffd23f" stroke="${O}" stroke-width="2.5"/>` },
+  gift: { pals: [{ box: '#ff6f91', ribbon: '#ffd23f' }, { box: '#5bb7f0', ribbon: '#ff6f91' }, { box: '#4fb36a', ribbon: '#ffd23f' }], svg: (p) => `
+    <rect x="18" y="42" width="64" height="46" rx="5" fill="${p.box}" stroke="${O}" stroke-width="3"/>
+    <rect x="12" y="30" width="76" height="16" rx="4" fill="${p.box}" stroke="${O}" stroke-width="3"/>
+    <rect x="44" y="30" width="12" height="58" fill="${p.ribbon}" stroke="${O}" stroke-width="2.5"/>
+    <path d="M50 30 Q30 8 24 20 Q22 32 50 30 Q78 32 76 20 Q70 8 50 30Z" fill="${p.ribbon}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>` },
+  watermelon: { pals: [{}], svg: () => `
+    <path d="M8 30 A42 42 0 0 0 92 30 Z" fill="#4fb36a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M15 30 A35 35 0 0 0 85 30 Z" fill="#ff5a6e"/>
+    ${[[28, 42], [40, 54], [60, 54], [72, 42], [50, 62]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="3.4" fill="${O}"/>`).join('')}
+    <circle cx="42" cy="39" r="2.8" fill="${O}"/><circle cx="58" cy="39" r="2.8" fill="${O}"/>${smile(50, 45, 4)}` },
+
   /* ---- items ---- */
   star: { pals: [{}], svg: () => `
     <path d="M50 6 L62 36 L94 38 L69 58 L77 90 L50 72 L23 90 L31 58 L6 38 L38 36 Z" fill="#ffd23f" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
@@ -482,6 +583,7 @@ const ACC = {
 };
 const ACC_TYPES = Object.keys(ACC);
 const ACC_COLORS = ['#ff6f91', '#5bb7f0', '#8a6fd1', '#4fb36a', '#ff9f1c'];
+ART.polar = Object.assign({}, ART.bear, { pals: [{ fur: '#ffffff', light: '#eef3f7', ear: '#dfe8f0' }] });
 
 const svgCache = {}, imgCache = {};
 function artUri(name, palIdx = 0, acc = null) {
@@ -530,42 +632,59 @@ const J = (w, p) => w + josa(w, p);
    ========================================================= */
 const STAGES_PER_WORLD = 1000;
 const PAGE = 30;
+/* Difficulty tiers (by age). The place a stage is set in is a separate "theme". */
 const WORLDS = [
-  { name: '꽃밭', age: '3살', desc: '친구가 있는 곳부터 도착지까지 손가락으로 길을 그려 주세요.',
-    heroes: [{ art: 'bunny', name: '토끼' }, { art: 'chick', name: '병아리' }],
-    goals: [{ art: 'carrot', name: '당근' }, { art: 'strawberry', name: '딸기' }],
-    min: [2, 3], max: [5, 6], stars: false, key: false, fog: false, prim: 0, braid: 0,
-    speed: 190, wall: .27, autoHint: 6000, deco: 'flower',
-    t: { bg1: '#c9ecff', bg2: '#e4f7d2', trail: '#ff9fbd', accent: '#4fb36a', card: '#dff5cf', edge: '#9ad49f',
-      walls: [['#5fc274', '#3f9a55'], ['#ff8fb1', '#e0668d'], ['#f2b33d', '#c98a1a']], grounds: [['#fbfff0', '#f0f9dc'], ['#fff7fb', '#ffe9f2']] } },
-  { name: '숲속', age: '4~5살', desc: '숲길을 따라 맛있는 걸 찾아가요. 막힌 길이 조금 생겨요.',
-    heroes: [{ art: 'bear', name: '곰돌이' }, { art: 'hedgehog', name: '고슴도치' }],
-    goals: [{ art: 'honey', name: '꿀단지' }, { art: 'acorn', name: '도토리' }],
-    min: [4, 5], max: [8, 9], stars: false, key: false, fog: false, prim: .3, braid: 0,
-    speed: 160, wall: .22, autoHint: 9000, deco: 'forest',
-    t: { bg1: '#d6f0c8', bg2: '#fff1c9', trail: '#ffb347', accent: '#7a9e4f', card: '#f3eccd', edge: '#cdbb7e',
-      walls: [['#7a9e4f', '#5a7a35'], ['#a8744a', '#7d5230'], ['#4f9e7a', '#357a5a']], grounds: [['#fffaf0', '#f7efdc'], ['#f6fbea', '#e9f3d6']] } },
-  { name: '바닷가', age: '6~7살', desc: '가는 길에 숨은 별 3개도 모아 봐요!',
-    heroes: [{ art: 'cat', name: '고양이' }, { art: 'crab', name: '꽃게' }],
-    goals: [{ art: 'fish', name: '물고기' }, { art: 'shell', name: '조개' }],
-    min: [7, 8], max: [11, 12], stars: true, key: false, fog: false, prim: .4, braid: 0,
-    speed: 130, wall: .17, autoHint: 0, deco: 'sea',
-    t: { bg1: '#aee7ff', bg2: '#fff0c2', trail: '#ff8f6b', accent: '#2f98cc', card: '#d4efff', edge: '#8cc9e8',
-      walls: [['#3aa6d9', '#25799f'], ['#2fb5a5', '#1f8a7d'], ['#ff8f6b', '#d9654a']], grounds: [['#fff8e1', '#fdf0cf'], ['#f2fbff', '#e1f3fc']] } },
-  { name: '눈나라', age: '8~9살', desc: '도착지가 잠겨 있어요. 열쇠를 먼저 찾고, 별도 모아요.',
-    heroes: [{ art: 'penguin', name: '펭귄' }, { art: 'bear', name: '북극곰', pals: [{ fur: '#ffffff', light: '#eef3f7', ear: '#dfe8f0' }] }],
-    goals: [{ art: 'igloo', name: '이글루' }, { art: 'snowman', name: '눈사람' }],
-    min: [10, 11], max: [15, 16], stars: true, key: true, fog: false, prim: .5, braid: .08,
-    speed: 110, wall: .15, autoHint: 0, deco: 'snow',
-    t: { bg1: '#dceeff', bg2: '#f7fbff', trail: '#ff6f91', accent: '#4f7fb3', card: '#e8f2ff', edge: '#a9c6e6',
-      walls: [['#7aa7d6', '#4f7fb3'], ['#9a8fd6', '#6c61ad'], ['#6cc0d6', '#3f93ab']], grounds: [['#ffffff', '#eef6fd'], ['#fbfcff', '#f0eefb']] } },
-  { name: '우주', age: '10살', desc: '깜깜한 우주에서는 주변만 보여요. 열쇠와 별을 찾고 목적지로 가요.',
-    heroes: [{ art: 'puppy', name: '우주 강아지' }, { art: 'alien', name: '외계인' }],
-    goals: [{ art: 'rocket', name: '로켓' }, { art: 'planet', name: '행성' }],
-    min: [13, 15], max: [19, 22], stars: true, key: true, fog: true, prim: .5, braid: .12,
-    speed: 95, wall: .14, autoHint: 0, deco: 'space',
-    t: { bg1: '#2b2a5c', bg2: '#5b3f8c', trail: '#ffd23f', accent: '#8a6fd1', card: '#e4dcfa', edge: '#b3a1e6', title: '#ffffff',
-      walls: [['#8a6fd1', '#5d47a3'], ['#e06fb0', '#b04683'], ['#4fb3c9', '#2f8aa0']], grounds: [['#f6f2ff', '#ebe4fb'], ['#f2f7ff', '#e3ecfb']] } }
+  { name: '아기 걸음', age: '3살', rule: '손가락으로 길 그리기', icon: 'carrot', desc: '친구가 있는 곳부터 도착지까지 손가락으로 길을 그려 주세요.',
+    min: [2, 3], max: [5, 6], stars: false, key: false, fog: false, prim: 0, braid: 0, speed: 190, wall: .27, autoHint: 6000,
+    t: { bg1: '#c9ecff', bg2: '#e4f7d2', accent: '#4fb36a', card: '#dff5cf', edge: '#9ad49f' } },
+  { name: '꼬마 탐험가', age: '4~5살', rule: '막다른 길 조심', icon: 'honey', desc: '막힌 길이 조금 생겨요. 길을 잘 보고 그려요.',
+    min: [4, 5], max: [8, 9], stars: false, key: false, fog: false, prim: .3, braid: 0, speed: 160, wall: .22, autoHint: 9000,
+    t: { bg1: '#d6f0c8', bg2: '#fff1c9', accent: '#7a9e4f', card: '#f3eccd', edge: '#cdbb7e' } },
+  { name: '별 모으기', age: '6~7살', rule: '숨은 별 3개 모으기', icon: 'star', desc: '가는 길에 숨은 별 3개도 모아 봐요!',
+    min: [7, 8], max: [11, 12], stars: true, key: false, fog: false, prim: .4, braid: 0, speed: 130, wall: .17, autoHint: 0,
+    t: { bg1: '#aee7ff', bg2: '#fff0c2', accent: '#2f98cc', card: '#d4efff', edge: '#8cc9e8' } },
+  { name: '열쇠 찾기', age: '8~9살', rule: '열쇠로 문 열기', icon: 'key', desc: '도착지가 잠겨 있어요. 열쇠를 먼저 찾고, 별도 모아요.',
+    min: [10, 11], max: [15, 16], stars: true, key: true, fog: false, prim: .5, braid: .08, speed: 110, wall: .15, autoHint: 0,
+    t: { bg1: '#dceeff', bg2: '#f7fbff', accent: '#4f7fb3', card: '#e8f2ff', edge: '#a9c6e6' } },
+  { name: '어둠 탐험', age: '10살', rule: '주변만 보이는 어둠', icon: 'rocket', desc: '주변만 보이는 어둠 속에서 열쇠와 별을 찾고 도착지로 가요.',
+    min: [13, 15], max: [19, 22], stars: true, key: true, fog: true, prim: .5, braid: .12, speed: 95, wall: .14, autoHint: 0,
+    t: { bg1: '#2b2a5c', bg2: '#5b3f8c', accent: '#8a6fd1', card: '#e4dcfa', edge: '#b3a1e6', title: '#ffffff' } }
+];
+const HEROES = {
+  bunny: { art: 'bunny', name: '토끼' }, chick: { art: 'chick', name: '병아리' }, bear: { art: 'bear', name: '곰돌이' },
+  polar: { art: 'polar', name: '북극곰' }, hedgehog: { art: 'hedgehog', name: '고슴도치' }, cat: { art: 'cat', name: '고양이' },
+  crab: { art: 'crab', name: '꽃게' }, penguin: { art: 'penguin', name: '펭귄' }, puppy: { art: 'puppy', name: '우주 강아지' },
+  alien: { art: 'alien', name: '외계인' }, ant: { art: 'ant', name: '개미' }, mouse: { art: 'mouse', name: '생쥐' }, sheep: { art: 'sheep', name: '아기 양' }
+};
+const GOAL_NAMES = { carrot: '당근', strawberry: '딸기', honey: '꿀단지', acorn: '도토리', fish: '물고기', shell: '조개', igloo: '이글루', snowman: '눈사람',
+  rocket: '로켓', planet: '행성', house: '우리 집', cookie: '과자', cheese: '치즈', treasure: '보물상자', milk: '우유', flag: '결승 깃발', gift: '선물', watermelon: '수박' };
+const THEMES = [
+  { name: '꽃밭', heroes: ['bunny', 'chick'], goals: ['carrot', 'strawberry'], deco: 'flower',
+    t: { bg1: '#c9ecff', bg2: '#e4f7d2', accent: '#4fb36a', walls: [['#5fc274', '#3f9a55'], ['#ff8fb1', '#e0668d'], ['#f2b33d', '#c98a1a']], grounds: [['#fbfff0', '#f0f9dc'], ['#fff7fb', '#ffe9f2']] } },
+  { name: '숲속', heroes: ['bear', 'hedgehog'], goals: ['honey', 'acorn'], deco: 'forest',
+    t: { bg1: '#d6f0c8', bg2: '#fff1c9', accent: '#7a9e4f', walls: [['#7a9e4f', '#5a7a35'], ['#a8744a', '#7d5230'], ['#4f9e7a', '#357a5a']], grounds: [['#fffaf0', '#f7efdc'], ['#f6fbea', '#e9f3d6']] } },
+  { name: '바다', heroes: ['cat', 'crab'], goals: ['fish', 'shell'], deco: 'sea',
+    t: { bg1: '#aee7ff', bg2: '#fff0c2', accent: '#2f98cc', walls: [['#3aa6d9', '#25799f'], ['#2fb5a5', '#1f8a7d'], ['#ff8f6b', '#d9654a']], grounds: [['#fff8e1', '#fdf0cf'], ['#f2fbff', '#e1f3fc']] } },
+  { name: '눈나라', heroes: ['penguin', 'polar'], goals: ['igloo', 'snowman'], deco: 'snow',
+    t: { bg1: '#dceeff', bg2: '#f7fbff', accent: '#4f7fb3', walls: [['#7aa7d6', '#4f7fb3'], ['#9a8fd6', '#6c61ad'], ['#6cc0d6', '#3f93ab']], grounds: [['#ffffff', '#eef6fd'], ['#fbfcff', '#f0eefb']] } },
+  { name: '우주', heroes: ['puppy', 'alien'], goals: ['rocket', 'planet'], deco: 'space',
+    t: { bg1: '#2b2a5c', bg2: '#5b3f8c', accent: '#8a6fd1', title: '#ffffff', walls: [['#8a6fd1', '#5d47a3'], ['#e06fb0', '#b04683'], ['#4fb3c9', '#2f8aa0']], grounds: [['#f6f2ff', '#ebe4fb'], ['#f2f7ff', '#e3ecfb']] } },
+  { name: '도시', heroes: ['cat', 'bunny'], goals: ['house', 'gift'], deco: 'city',
+    t: { bg1: '#cfe3f7', bg2: '#eef1f6', accent: '#566078', walls: [['#7d8aa3', '#566078'], ['#5bb7f0', '#2f8acb'], ['#f28c6b', '#c9603f']], grounds: [['#ffffff', '#eef2f7'], ['#fbfbfd', '#e9edf4']] } },
+  { name: '개미굴', heroes: ['ant'], goals: ['cookie'], deco: 'anthill',
+    t: { bg1: '#c79a6b', bg2: '#7d5236', accent: '#7a4a2a', title: '#ffffff', walls: [['#8a5530', '#5f3a1f'], ['#a7743f', '#7a5228'], ['#6e4a30', '#4a311f']], grounds: [['#f4e2c8', '#ead2b0'], ['#f7e8d2', '#eddcbd']] } },
+  { name: '하수도', heroes: ['mouse'], goals: ['cheese'], deco: 'sewer',
+    t: { bg1: '#5d7b73', bg2: '#2f4a46', accent: '#4b665f', title: '#ffffff', walls: [['#6f8f86', '#4b665f'], ['#7d8f7a', '#56664f'], ['#5f8299', '#3f6075']], grounds: [['#eaf3ee', '#dbe9e1'], ['#eef2ea', '#e0e7d8']] } },
+  { name: '피라미드', heroes: ['mouse', 'cat'], goals: ['treasure'], deco: 'pyramid',
+    t: { bg1: '#ffe3a3', bg2: '#f6c36b', accent: '#a9771f', walls: [['#d9a441', '#a9771f'], ['#c98f3a', '#9a6420'], ['#e0b35a', '#b0832d']], grounds: [['#fff6df', '#fbe9bf'], ['#fff3d6', '#f7e2b0']] } },
+  { name: '목장', heroes: ['sheep', 'chick'], goals: ['milk', 'carrot'], deco: 'farm',
+    t: { bg1: '#cdeefe', bg2: '#d9f2b4', accent: '#8a5426', walls: [['#b5793f', '#8a5426'], ['#e0c27a', '#b9984a'], ['#d96b52', '#a94a36']], grounds: [['#f6fbe9', '#e8f4cf'], ['#fbfbef', '#eef3d8']] } },
+  { name: '도로', heroes: ['bunny', 'bear'], goals: ['flag'], deco: 'road',
+    t: { bg1: '#bfe3ff', bg2: '#cfd8dc', accent: '#4a5260', walls: [['#ffd23f', '#d9a800'], ['#4a5260', '#2e343e'], ['#ff8a2a', '#d06512']], grounds: [['#f1f3f5', '#e2e6ea'], ['#f4f5f7', '#e6e9ed']] } },
+  { name: '아파트', heroes: ['bear', 'cat'], goals: ['gift', 'house'], deco: 'apartment',
+    t: { bg1: '#ffe0d2', bg2: '#e8e1f7', accent: '#8a64b0', walls: [['#b48cd9', '#8a64b0'], ['#ff9f8a', '#d9705c'], ['#7cc4b0', '#4f9a86']], grounds: [['#fffdf9', '#f6efe6'], ['#fdfbff', '#f1ecf8']] } },
+  { name: '사막', heroes: ['hedgehog', 'alien'], goals: ['watermelon'], deco: 'desert',
+    t: { bg1: '#ffd9a0', bg2: '#ffb877', accent: '#b56f2a', walls: [['#e39b4f', '#b56f2a'], ['#c9a26b', '#9c7a47'], ['#8fbf6a', '#5f9244']], grounds: [['#fff4e0', '#fbe6c3'], ['#fff1dc', '#f6dfba']] } }
 ];
 
 /* ---------- seeded randomness ---------- */
@@ -577,26 +696,27 @@ const pick = (arr, r) => arr[(r() * arr.length) | 0];
 function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const stageSeed = (w, s) => hash(`maze-on:${w}:${s}`);
 
-/* what a stage looks like: cheap, so stage buttons can show the hero */
+/* which place a stage is set in: every tier walks through all themes in its own shuffled order */
+const themeOrder = WORLDS.map((_, w) => shuffle(THEMES.map((_, i) => i), rng(hash('themes:' + w))));
+const themeOf = (w, s) => THEMES[themeOrder[w][s % THEMES.length]];
+const chosenHero = () => save.hero && HEROES[save.hero.k] ? save.hero : null;
+const heroUriOf = (h) => artUri(HEROES[h.k].art, h.p, h.acc);
+
+/* what a stage looks like: cheap, so stage buttons can show it */
 function look(w, s) {
-  const WD = WORLDS[w], r = rng(stageSeed(w, s) ^ 0x5bd1e995);
-  const hi = (r() * WD.heroes.length) | 0, H = WD.heroes[hi];
-  const heroPals = H.pals || ART[H.art].pals;
-  const hp = (r() * heroPals.length) | 0;
-  const acc = ART[H.art].anchor && r() < .55 ? { type: pick(ACC_TYPES, r), color: pick(ACC_COLORS, r) } : null;
-  const gi = (r() * WD.goals.length) | 0, Gl = WD.goals[gi];
-  const gp = (r() * ART[Gl.art].pals.length) | 0;
-  const L = {
-    hero: H, goal: Gl,
-    wall: pick(WD.t.walls, r), ground: pick(WD.t.grounds, r),
-    pattern: (r() * 3) | 0, pebble: r() < .35, decoSeed: (r() * 1e9) | 0
+  const r = rng(stageSeed(w, s) ^ 0x5bd1e995), T = themeOf(w, s);
+  let k = pick(T.heroes, r), hp = (r() * ART[HEROES[k].art].pals.length) | 0;
+  let acc = ART[HEROES[k].art].anchor && r() < .55 ? { type: pick(ACC_TYPES, r), color: pick(ACC_COLORS, r) } : null;
+  const mine = chosenHero();
+  if (mine) { k = mine.k; hp = mine.p; acc = mine.acc; }   // the friend the child picked goes everywhere
+  const gk = pick(T.goals, r), gp = (r() * ART[gk].pals.length) | 0, H = HEROES[k];
+  return {
+    theme: T, hero: H, goal: { art: gk, name: GOAL_NAMES[gk] },
+    wall: pick(T.t.walls, r), ground: pick(T.t.grounds, r),
+    pattern: (r() * 3) | 0, pebble: r() < .35, decoSeed: (r() * 1e9) | 0,
+    heroImg: () => artImg(H.art, hp, acc), heroUri: () => artUri(H.art, hp, acc),
+    goalImg: () => artImg(gk, gp), goalUri: () => artUri(gk, gp)
   };
-  if (H.pals) { ART['_' + H.name] = ART['_' + H.name] || Object.assign({}, ART[H.art], { pals: H.pals }); L.heroArt = '_' + H.name; }
-  else L.heroArt = H.art;
-  L.heroImg = () => artImg(L.heroArt, hp, acc);
-  L.heroUri = () => artUri(L.heroArt, hp, acc);
-  L.goalImg = () => artImg(Gl.art, gp);
-  return L;
 }
 /* how big a stage is: ramps up over the first 50, then varies, every 10th is a big one */
 function stageSize(w, s, r) {
@@ -768,6 +888,46 @@ const DECO = {
       c.strokeStyle = '#ffd23f'; c.lineWidth = z * .06; c.beginPath(); c.ellipse(x, y, z * .45, z * .12, -.3, 0, TAU); c.stroke();
     }
   }
+  ,
+  city(c, x, y, z, r) {
+    if (r() < .6) {
+      const w = z * .5, h = z * (.6 + r() * .4); c.fillStyle = pick(['#a9b7cc', '#9fd8ff', '#f2b9a0'], r); c.fillRect(x - w / 2, y - h / 2, w, h);
+      c.fillStyle = '#ffffff'; for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) c.fillRect(x - w / 2 + w * (.18 + i * .42), y - h / 2 + h * (.12 + j * .28), w * .22, h * .14);
+    } else { c.fillStyle = '#7cc47f'; c.beginPath(); c.arc(x, y - z * .1, z * .26, 0, TAU); c.fill(); c.fillStyle = '#a0673e'; c.fillRect(x - z * .04, y + z * .1, z * .08, z * .22); }
+  },
+  anthill(c, x, y, z, r) {
+    c.fillStyle = pick(['#c69c6d', '#a87b52', '#e8c99c', '#ffffff'], r);
+    for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x + (r() - .5) * z * .6, y + (r() - .5) * z * .6, z * (.06 + r() * .08), 0, TAU); c.fill(); }
+  },
+  sewer(c, x, y, z, r) {
+    c.fillStyle = pick(['#8fd3c8', '#a9d18e', '#9fc7e6'], r);
+    if (r() < .5) { c.beginPath(); c.moveTo(x, y - z * .35); c.quadraticCurveTo(x + z * .25, y, x, y + z * .2); c.quadraticCurveTo(x - z * .25, y, x, y - z * .35); c.fill(); }
+    else for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x + (k - 1) * z * .25, y + (k % 2) * z * .15, z * (.08 + k * .03), 0, TAU); c.fill(); }
+  },
+  pyramid(c, x, y, z, r) {
+    if (r() < .5) { c.fillStyle = pick(['#e7b860', '#d9a441'], r); c.beginPath(); c.moveTo(x - z * .4, y + z * .25); c.lineTo(x, y - z * .3); c.lineTo(x + z * .4, y + z * .25); c.closePath(); c.fill(); }
+    else { c.fillStyle = '#e0b35a'; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(x + (r() - .5) * z * .7, y + (r() - .5) * z * .5, z * .05, 0, TAU); c.fill(); } }
+  },
+  farm(c, x, y, z, r) {
+    c.strokeStyle = pick(['#7cc47f', '#5fae62', '#e0c27a'], r); c.lineWidth = z * .08; c.lineCap = 'round'; c.beginPath();
+    for (let k = -1; k <= 1; k++) { c.moveTo(x + k * z * .12, y + z * .25); c.quadraticCurveTo(x + k * z * .2, y, x + k * z * .3, y - z * .25); }
+    c.stroke();
+  },
+  road(c, x, y, z, r) {
+    if (r() < .5) { c.fillStyle = '#ff8a2a'; c.beginPath(); c.moveTo(x - z * .25, y + z * .3); c.lineTo(x, y - z * .35); c.lineTo(x + z * .25, y + z * .3); c.closePath(); c.fill(); c.fillStyle = '#fff'; c.fillRect(x - z * .13, y, z * .26, z * .08); }
+    else { c.fillStyle = '#ffd23f'; c.fillRect(x - z * .35, y - z * .06, z * .7, z * .12); }
+  },
+  apartment(c, x, y, z, r) {
+    c.fillStyle = pick(['#c9b3ec', '#ffc2b3', '#a9dccf'], r); const w = z * .5;
+    c.fillRect(x - w / 2, y - w / 2, w, w); c.fillStyle = '#ffffff'; c.fillRect(x - w * .04, y - w / 2, w * .08, w); c.fillRect(x - w / 2, y - w * .04, w, w * .08);
+  },
+  desert(c, x, y, z, r) {
+    if (r() < .5) {
+      c.fillStyle = '#7cb85f'; c.fillRect(x - z * .07, y - z * .35, z * .14, z * .6);
+      c.fillRect(x - z * .25, y - z * .12, z * .1, z * .2); c.fillRect(x + z * .15, y - z * .22, z * .1, z * .2);
+      c.fillRect(x - z * .25, y + z * .02, z * .2, z * .07); c.fillRect(x + z * .05, y - z * .08, z * .2, z * .07);
+    } else { c.fillStyle = '#e8a860'; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(x + (r() - .5) * z * .7, y + (r() - .5) * z * .5, z * .05, 0, TAU); c.fill(); } }
+  }
 };
 
 /* =========================================================
@@ -777,8 +937,8 @@ const $ = (s) => document.querySelector(s);
 const screens = ['home', 'stages', 'game'];
 let current = 'home', curWorld = 0, curPage = 0;
 function show(id) { current = id; for (const s of screens) $('#' + s).hidden = s !== id; }
-function applyTheme(w) {
-  const t = WORLDS[w].t, st = document.documentElement.style;
+function applyTheme(w, t = WORLDS[w].t) {
+  const st = document.documentElement.style;
   st.setProperty('--world-bg1', t.bg1); st.setProperty('--world-bg2', t.bg2); st.setProperty('--world-accent', t.accent);
   st.setProperty('--world-title', t.title || '#3a2e4a');
 }
@@ -787,18 +947,19 @@ const starRow = (n, total = 3) => Array.from({ length: total }, (_, i) => i < n 
 
 function renderHome() {
   resetTheme();
-  // a different pair of friends greets you each visit
-  const r = rng((Date.now() / 1000) | 0);
+  const mine = chosenHero(), r = rng((Date.now() / 1000) | 0);
   const a = look((r() * 5) | 0, (r() * 999) | 0), b = look((r() * 5) | 0, (r() * 999) | 0);
-  $('#hero-pics').innerHTML = `<img src="${a.heroUri()}" alt=""><img src="${b.heroUri()}" alt="">`;
+  $('#hero-pics').innerHTML = `<img src="${a.heroUri()}" alt=""><img src="${b.goalUri()}" alt="">`;
+  paintPickButtons();
   const list = $('#world-list'); list.innerHTML = '';
+  const faces = ['bunny', 'bear', 'cat', 'penguin', 'puppy'];
   WORLDS.forEach((w, i) => {
     const b = document.createElement('button');
     b.className = 'world-card';
     b.style.setProperty('--card-bg', w.t.card); b.style.setProperty('--card-edge', w.t.edge);
-    b.innerHTML = `<div class="pics"><img src="${artUri(w.heroes[0].art)}" alt=""><img src="${artUri(w.goals[0].art)}" alt=""></div>
+    b.innerHTML = `<div class="pics"><img src="${mine ? heroUriOf(mine) : artUri(faces[i])}" alt=""><img src="${artUri(w.icon)}" alt=""></div>
       <div><span class="age">${w.age}</span><div class="name">${w.name}</div>
-      <div class="desc">${w.heroes.map(h => h.name).join(', ')}</div>
+      <div class="desc">${w.rule}</div>
       <div class="prog">${clearedCount(i).toLocaleString()} / ${STAGES_PER_WORLD.toLocaleString()}단계</div></div>`;
     b.onclick = () => { SFX.tap(); openWorld(i); };
     list.appendChild(b);
@@ -810,12 +971,13 @@ function openWorld(w, page) {
   curWorld = w; applyTheme(w);
   const WD = WORLDS[w];
   $('#stages-title').textContent = `${WD.name} · ${WD.age}`;
-  $('#stages-pic').src = artUri(WD.heroes[0].art);
-  $('#stages-desc').textContent = WD.desc;
   const nx = nextStage(w);
+  $('#stages-pic').src = look(w, nx).heroUri();
+  $('#stages-desc').textContent = WD.desc;
   $('#btn-continue').textContent = bestOf(w) < 0 ? '1단계부터 시작!' : `이어서 하기 · ${nx + 1}단계`;
   $('#btn-continue').onclick = () => { SFX.tap(); startStage(w, nx); };
   $('#unlock-all').checked = !!save.unlockAll;
+  paintPickButtons();
   curPage = page ?? Math.floor(nx / PAGE);
   renderStageGrid();
   show('stages');
@@ -831,13 +993,54 @@ function renderStageGrid() {
     const open = isOpenStage(w, s), L = look(w, s);
     const b = document.createElement('button');
     b.className = 'stage-btn' + (open ? '' : ' locked') + (s === nx && !starsOf(w, s) ? ' next' : '');
-    b.setAttribute('aria-label', `${s + 1}단계${open ? '' : ' (잠김)'}`);
-    b.innerHTML = `<img class="face" src="${L.heroUri()}" alt=""><span class="num">${s + 1}</span><span class="stars-row">${starRow(starsOf(w, s))}</span>` +
+    b.setAttribute('aria-label', `${s + 1}단계 ${L.theme.name}${open ? '' : ' (잠김)'}`);
+    b.innerHTML = `<img class="face" src="${L.goalUri()}" alt=""><span class="num">${s + 1}</span><span class="place">${L.theme.name}</span><span class="stars-row">${starRow(starsOf(w, s))}</span>` +
       (open ? '' : `<img class="lock" src="${artUri('lock')}" alt="">`);
     b.onclick = () => { if (!open) { SFX.locked(); return; } SFX.tap(); startStage(w, s); };
     grid.appendChild(b);
   }
 }
+
+/* ---------- friend picker ---------- */
+const ACC_NAMES = { bow: '리본', flower: '꽃', crown: '왕관', partyhat: '고깔모자' };
+const PICK_ACC_COLOR = { bow: '#ff6f91', flower: '#b9a6ff', crown: '#ff6f91', partyhat: '#5bb7f0' };
+let draft = null;
+function paintPickButtons() {
+  const mine = chosenHero();
+  const face = mine ? `<img src="${heroUriOf(mine)}" alt="">` : `<span class="dice" aria-hidden="true">?</span>`;
+  $('#pick-home').innerHTML = `${face}<span>${mine ? `${J(HEROES[mine.k].name, "이랑/랑")} 놀아요` : '친구 고르기'}</span>`;
+  $('#pick-stages').innerHTML = `${face}<span>${mine ? '친구 바꾸기' : '친구 고르기'}</span>`;
+}
+function openPicker() { const m = chosenHero(); draft = m ? { ...m } : null; renderPicker(); $('#picker').hidden = false; }
+function renderPicker() {
+  const tile = (html, label, on, fn) => {
+    const b = document.createElement('button'); b.className = 'pick-tile';
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); b.innerHTML = html;
+    b.onclick = () => { SFX.tap(); fn(); renderPicker(); }; return b;
+  };
+  const grid = $('#picker-grid'); grid.innerHTML = '';
+  grid.appendChild(tile(`<span class="dice" aria-hidden="true">?</span><span>매번 바뀌어요</span>`, '단계마다 다른 친구', !draft, () => { draft = null; }));
+  for (const k in HEROES) ART[HEROES[k].art].pals.forEach((_, p) => grid.appendChild(tile(
+    `<img src="${artUri(HEROES[k].art, p)}" alt=""><span>${HEROES[k].name}</span>`, `${HEROES[k].name} ${p + 1}번`,
+    !!draft && draft.k === k && draft.p === p, () => { draft = { k, p, acc: draft && draft.k === k ? draft.acc : null }; })));
+  const canWear = !!draft && !!ART[HEROES[draft.k].art].anchor, row = $('#acc-row');
+  $('#acc-wrap').hidden = !canWear; row.innerHTML = '';
+  if (canWear) [null, ...ACC_TYPES].forEach(t => row.appendChild(tile(
+    `<img src="${artUri(HEROES[draft.k].art, draft.p, t ? { type: t, color: PICK_ACC_COLOR[t] } : null)}" alt=""><span>${t ? ACC_NAMES[t] : '그대로'}</span>`,
+    t ? ACC_NAMES[t] : '안 꾸미기', (draft.acc ? draft.acc.type : null) === t,
+    () => { draft.acc = t ? { type: t, color: PICK_ACC_COLOR[t] } : null; })));
+  $('#picker-preview').hidden = !draft;
+  if (draft) $('#picker-preview').src = heroUriOf(draft);
+  $('#picker-title').textContent = draft ? `${J(HEROES[draft.k].name, "이랑/랑")} 갈까요?` : '누구랑 갈까요?';
+}
+$('#pick-home').onclick = () => { SFX.tap(); openPicker(); };
+$('#pick-stages').onclick = () => { SFX.tap(); openPicker(); };
+$('#picker').onclick = (e) => { if (e.target.id === 'picker') $('#picker').hidden = true; };
+$('#picker-cancel').onclick = () => { SFX.tap(); $('#picker').hidden = true; };
+$('#picker-done').onclick = () => {
+  SFX.tap(); save.hero = draft; persist(); $('#picker').hidden = true;
+  if (current === 'stages') openWorld(curWorld, curPage); else renderHome();
+};
 const goPage = (p) => { curPage = Math.max(0, Math.min(PAGES - 1, p)); SFX.tap(); renderStageGrid(); };
 $('#pg-first').onclick = () => goPage(curPage - 10);
 $('#pg-prev').onclick = () => goPage(curPage - 1);
@@ -860,17 +1063,17 @@ let staticLayer = null, fogLayer = null, wallLayer = null, inkLayer = null;
 
 function startStage(w, s) {
   const WD = WORLDS[w], L = look(w, s);
-  curWorld = w; applyTheme(w);
+  curWorld = w; applyTheme(w, L.theme.t);
   show('game');
   $('#win').hidden = true;
-  $('#game-title').textContent = `${WD.name} ${s + 1}단계`;
+  $('#game-title').textContent = `${L.theme.name} · ${s + 1}단계`;
   const r = rng(stageSeed(w, s));
   let [cols, rows] = stageSize(w, s, r);
   const wr = $('#board-wrap').getBoundingClientRect();
   if (wr.width > wr.height * 1.1 && rows > cols) [cols, rows] = [rows, cols];
   const walls = r() < WD.prim ? makePrim(cols, rows, r) : makeBacktracker(cols, rows, r);
   if (WD.braid) braid(walls, cols, rows, WD.braid, r);
-  const g = { w, s, WD, L, cols, rows, walls };
+  const g = { w, stage: s, WD, L, cols, rows, walls };   // G.s is the cell size in pixels, so the stage number lives in G.stage
   const corners = [0, cols - 1, (rows - 1) * cols, cols * rows - 1];
   const start = pick(corners, r);
   const fromStart = bfs(g, start).dist;
@@ -964,7 +1167,7 @@ function layout() {
 function drawDecor(wrap, dpr) {
   decorCanvas.width = Math.round(wrap.width * dpr); decorCanvas.height = Math.round(wrap.height * dpr);
   const c = decorCanvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const r = rng(G.L.decoSeed + 7), draw = DECO[G.WD.deco];
+  const r = rng(G.L.decoSeed + 7), draw = DECO[G.L.theme.deco];
   c.globalAlpha = G.WD.fog ? .85 : .55;
   const n = Math.round(wrap.width * wrap.height / 9000);
   for (let i = 0; i < n; i++) draw(c, r() * wrap.width, r() * wrap.height, 16 + r() * 22, r);
@@ -991,7 +1194,7 @@ function drawStatic(c, dpr, wc) {
     for (let i = 0; i < cols * rows; i++) {
       if (r() > .14 || busy.has(i)) continue;
       const corner = r() < .5 ? .25 : .75;
-      DECO[G.WD.deco](c, (i % cols + corner) * s, (((i / cols) | 0) + 1 - corner) * s, s * .3, r);
+      DECO[G.L.theme.deco](c, (i % cols + corner) * s, (((i / cols) | 0) + 1 - corner) * s, s * .3, r);
     }
     c.globalAlpha = 1;
   }
@@ -1224,9 +1427,9 @@ function win() {
   G.winPath = pathTo(G, G.start, G.goal); G.winDur = Math.min(1800, 200 + G.winPath.length * 60); G.winAt = performance.now();
   const got = G.stars.filter(s => s.got).length;
   const rating = G.WD.stars ? Math.max(1, got) : 3;
-  const k = G.w + '-' + G.s;
+  const k = G.w + '-' + G.stage;
   save.stars[k] = Math.max(save.stars[k] || 0, rating);
-  save.best[G.w] = Math.max(bestOf(G.w), G.s);
+  save.best[G.w] = Math.max(bestOf(G.w), G.stage);
   persist();
   const cx = (G.goal % G.cols + .5) * G.s, cy = (((G.goal / G.cols) | 0) + .5) * G.s;
   burst(cx, cy, '#ff6f91', 26);
@@ -1234,21 +1437,31 @@ function win() {
     if (!G || !G.won) return;
     $('#win-hero').src = G.heroImg.src; $('#win-goal').src = G.goalImg.src;
     const lines = ['찾았다!', '최고예요!', '잘했어요!', '야호!', '멋져요!'];
-    $('#win-title').textContent = lines[(G.s + G.w) % lines.length];
+    $('#win-title').textContent = lines[(G.stage + G.w) % lines.length];
     $('#win-msg').textContent = G.WD.stars
       ? (got === 3 ? '별까지 모두 모았어요!' : `별 ${got}개를 모았어요. 다시 하면 더 모을 수 있어요.`)
       : `${J(G.L.hero.name, '이/가')} ${J(G.L.goal.name, '을/를')} 찾았어요.`;
     $('#win-stars').innerHTML = starRow(rating);
-    const last = G.s === STAGES_PER_WORLD - 1, lastWorld = G.w === WORLDS.length - 1;
+    const last = G.stage === STAGES_PER_WORLD - 1, lastWorld = G.w === WORLDS.length - 1;
     $('#win-next').textContent = last ? (lastWorld ? '처음으로' : '다음 세상') : '다음';
     $('#win').hidden = false;
+    armWin();
     confetti();
   }, G.winDur + 300);
 }
-$('#win-again').onclick = () => { SFX.tap(); startStage(G.w, G.s); };
+// A child who keeps tapping while the card appears must not land on "next" by accident.
+let winReadyAt = 0;
+function armWin() {
+  winReadyAt = performance.now() + 1300;
+  const row = $('.win-btns'); row.classList.add('arming');
+  setTimeout(() => row.classList.remove('arming'), 1300);
+}
+const winReady = () => performance.now() >= winReadyAt;
+$('#win-again').onclick = () => { if (!winReady()) return; SFX.tap(); startStage(G.w, G.stage); };
 $('#win-next').onclick = () => {
+  if (!winReady()) return;
   SFX.tap();
-  const { w, s } = G;
+  const { w, stage: s } = G;
   if (s < STAGES_PER_WORLD - 1) startStage(w, s + 1);
   else if (w < WORLDS.length - 1) { $('#win').hidden = true; openWorld(w + 1); }
   else { $('#win').hidden = true; G = null; renderHome(); }
@@ -1399,9 +1612,9 @@ const paintSound = () => { $('#btn-sound').innerHTML = save.sound ? ICON.soundOn
 paintSound();
 renderPencils();
 $('#stages-back').onclick = () => { SFX.tap(); renderHome(); };
-$('#game-back').onclick = () => { SFX.tap(); const w = G ? G.w : curWorld, s = G ? G.s : 0; G = null; openWorld(w, Math.floor(s / PAGE)); };
+$('#game-back').onclick = () => { SFX.tap(); const w = G ? G.w : curWorld, s = G ? G.stage : 0; G = null; openWorld(w, Math.floor(s / PAGE)); };
 $('#btn-hint').onclick = () => { audio(); showHint(); };
-$('#btn-restart').onclick = () => { SFX.tap(); if (G) startStage(G.w, G.s); };
+$('#btn-restart').onclick = () => { SFX.tap(); if (G) startStage(G.w, G.stage); };
 $('#btn-sound').onclick = () => { save.sound = !save.sound; persist(); paintSound(); SFX.tap(); };
 let resizeT = 0;
 window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(layout, 80); });
@@ -1419,7 +1632,7 @@ function boot(data) {
   else renderHome();
   requestAnimationFrame(frame);
 }
-window.claude?.hot?.snapshot?.(() => ({ screen: current, w: G ? G.w : curWorld, s: G ? G.s : 0, page: curPage }));
+window.claude?.hot?.snapshot?.(() => ({ screen: current, w: G ? G.w : curWorld, s: G ? G.stage : 0, page: curPage }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 })();
 </script>

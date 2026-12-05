@@ -10,17 +10,21 @@ A maze game that grows with your child from age 3 to 10. It is a single `index.h
 - The start point is a random corner, and the goal is the cell farthest from the start.
 - To raise the count, change `STAGES_PER_WORLD`.
 
-## How the art varies
-- 2 heroes and 2 goals per world. Each has 3–4 color palettes, and sometimes an accessory (ribbon, flower, crown, party hat).
-- Wall color (3 options), wall shape (line or pebbles), floor pattern (3 kinds), and floor and background decorations (flowers, leaves, shells, snowflakes, stars) also change from stage to stage.
+## Difficulty and places
+Difficulty (by age) and place (theme) are separate. Each difficulty level goes through 13 places, one per stage in its own shuffled order, so every place appears once in any 13 stages in a row.
 
-| World | Age | Friends → Goals | Maze size | Extra rules |
-|---|---|---|---|---|
-| 꽃밭 | 3 | Bunny, chick → Carrot, strawberry | 2×3 ~ 5×6 | Drag with a finger, hint when idle |
-| 숲속 | 4–5 | Bear, hedgehog → Honey pot, acorn | 4×5 ~ 8×9 | Some dead ends |
-| 바닷가 | 6–7 | Cat, crab → Fish, shell | 7×8 ~ 11×12 | Collect 3 stars |
-| 눈나라 | 8–9 | Penguin, polar bear → Igloo, snowman | 10×11 ~ 15×16 | Key needed |
-| 우주 | 10 | Space puppy, alien → Rocket, planet | 13×15 ~ 19×22 | Darkness (only nearby cells visible) |
+| Difficulty | Age | Maze size | Rule |
+|---|---|---|---|
+| 아기 걸음 | 3 | 2×3 ~ 5×6 | Hint shows if the child stays still |
+| 꼬마 탐험가 | 4–5 | 4×5 ~ 8×9 | Some dead ends |
+| 별 모으기 | 6–7 | 7×8 ~ 11×12 | Collect 3 stars |
+| 열쇠 찾기 | 8–9 | 10×11 ~ 15×16 | Key needed |
+| 어둠 탐험 | 10 | 13×15 ~ 19×22 | Darkness (only nearby cells visible) |
+
+Places: 꽃밭 (flower garden), 숲속 (forest), 바다 (sea), 눈나라 (snow land), 우주 (space), 도시 (city), 개미굴 (ant tunnel), 하수도 (sewer), 피라미드 (pyramid), 목장 (ranch), 도로 (road), 아파트 (apartment), 사막 (desert). Each place has its own colors, wall and floor colors, decorations, default friends and goals (for example 하수도: mouse → cheese, 피라미드: treasure chest, 도로: finish flag, 사막: watermelon).
+
+## Choosing a friend
+With "친구 고르기" on the home or stage screen, the child picks one friend (13 kinds × color) and an accessory (ribbon, flower, crown, party hat). That friend appears in every difficulty and every place. Choosing "매번 바뀌어요" goes back to the friend changing each stage.
 
 ## How to play: drawing like an activity book
 - Draw the way with a finger or an Apple Pencil, like coloring a maze book with a colored pencil. Every line stays on the paper, wrong turns included.
