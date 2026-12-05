@@ -1871,6 +1871,7 @@ function renderDotTabs() {
   });
 }
 function startDots(t, lv) {
+  try { speechSynthesis.cancel(); } catch (e) {}
   const L = dotLevel(t, lv);
   D = Object.assign(L, { t, lv, strokes: [], done: 0, finished: false, revealAt: 0, ptr: null, pen: false, lastMove: performance.now(), readyAt: 0 });
   D.art = picImg(L.pic, L.pal);
@@ -1929,19 +1930,54 @@ function tryReach(x, y) {
   if (D.done === n) dotBubble('마지막! 1번으로 돌아가요', 1800);
   return true;
 }
-const DOT_WORD_MS = 1000;
+/* reading the word out loud (Web Speech, Korean voice, a bit higher and slower for little ears) */
+let koVoice = null, speechPrimed = false;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
+    koVoice = vs.find(v => /yuna|유나|sora|female|여/i.test(v.name)) || vs.find(v => /google/i.test(v.name)) || vs[0] || null;
+  } catch (e) {}
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function primeSpeech() {   // iOS only lets a page talk after it has spoken once inside a touch
+  if (speechPrimed || !('speechSynthesis' in window)) return;
+  speechPrimed = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+}
+function say(text, done) {
+  let finished = false; const end = () => { if (!finished) { finished = true; done && done(); } };
+  if (!save.sound || !('speechSynthesis' in window)) { setTimeout(end, 900); return; }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR'; if (koVoice) u.voice = koVoice;
+    u.pitch = 1.45; u.rate = .8; u.volume = 1;
+    u.onend = end; u.onerror = end;
+    speechSynthesis.speak(u);
+    setTimeout(end, 1200 + text.length * 450);   // some browsers never fire onend
+  } catch (e) { setTimeout(end, 900); }
+}
+
+/* finishing: the word shows big and is read out; once it has been read (and at least 2 s
+   have passed) the child taps the board to see the picture */
+const DOT_WORD_MS = 2000;
 function finishDots() {
-  // first the word, big, for about a second; then the picture
   const now = performance.now(), me = D;
-  D.finished = true; D.wordAt = now; D.revealAt = now + DOT_WORD_MS;
+  D.finished = true; D.wordAt = now; D.revealAt = Infinity; D.spoken = false;
   clearTimeout(dotBubbleT); $('#dot-bubble').classList.add('hide');
   const sv = dotsSave(); sv.lv[D.t] = Math.max(sv.lv[D.t], D.lv + 1); persist();
   tone(784, .18, 'sine', .08);
-  setTimeout(() => { if (D === me) { SFX.win(); confetti(); } }, DOT_WORD_MS);
-  const name = picName(D.pic);
-  setTimeout(() => { if (D === me) dotBubble(`${name}${josa(name, '이에요/예요')}!`, 4000); }, DOT_WORD_MS + (save.calm ? 300 : 700));
-  const row = $('#dot-btns'); row.hidden = false; row.classList.add('arming'); D.readyAt = now + DOT_WORD_MS + 1300;
-  setTimeout(() => row.classList.remove('arming'), DOT_WORD_MS + 1300);
+  setTimeout(() => { if (D === me) say(picName(me.pic), () => { me.spoken = true; }); }, 350);
+}
+const dotTapReady = (now) => D && D.finished && D.revealAt === Infinity && D.spoken && now - D.wordAt >= DOT_WORD_MS;
+function revealDots() {
+  const now = performance.now(), me = D;
+  D.revealAt = now;
+  SFX.win(); confetti();
+  const name = picName(D.pic), line = `${name}${josa(name, '이에요/예요')}!`;
+  setTimeout(() => { if (D === me) { dotBubble(line, 4000); say(line); } }, save.calm ? 300 : 700);
+  const row = $('#dot-btns'); row.hidden = false; row.classList.add('arming'); D.readyAt = now + 1300;
+  setTimeout(() => row.classList.remove('arming'), 1300);
 }
 
 function drawDotWord(now) {
@@ -1951,14 +1987,23 @@ function drawDotWord(now) {
   const c = D.ctx, word = picName(D.pic);
   const pop = save.calm ? 1 : Math.min(1, .55 + t / 220 * .45) + (t < 360 ? .08 * Math.sin(Math.min(1, t / 360) * Math.PI) : 0);
   const fs = Math.min(D.size * .26, D.size * .82 / Math.max(2, word.length));
+  const font = getComputedStyle(document.body).getPropertyValue('--font-display') || 'sans-serif';
   c.save(); c.globalAlpha = out > 0 ? 1 - out / 350 : Math.min(1, t / 120);
   c.setTransform(D.dpr, 0, 0, D.dpr, 0, 0);
   c.fillStyle = 'rgba(255, 253, 247, .82)'; c.fillRect(0, 0, D.size, D.size);
-  c.translate(D.size / 2, D.size / 2); c.scale(pop, pop);
-  c.font = `${fs}px ${getComputedStyle(document.body).getPropertyValue('--font-display') || 'sans-serif'}`;
-  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.translate(D.size / 2, D.size / 2);
+  c.save(); c.scale(pop, pop);
+  c.font = `${fs}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.lineJoin = 'round'; c.lineWidth = fs * .16; c.strokeStyle = '#ffffff'; c.strokeText(word, 0, 0);
   c.fillStyle = '#3a2e4a'; c.fillText(word, 0, 0);
+  c.restore();
+  if (dotTapReady(now)) {   // invite a tap
+    const k = save.calm ? 1 : 1 + .06 * Math.sin(now / 260), h = D.size * .075, w = h * 4.6, y = fs * .5 + D.size * .14;
+    c.scale(k, k);
+    c.fillStyle = '#ffd23f'; c.beginPath(); c.roundRect ? c.roundRect(-w / 2, y - h / 2, w, h, h / 2) : c.rect(-w / 2, y - h / 2, w, h); c.fill();
+    c.font = `${h * .52}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#3a2e4a'; c.fillText('눌러서 그림 보기', 0, y + 1);
+  }
   c.restore();
 }
 function drawDots(now) {
@@ -1968,7 +2013,7 @@ function drawDots(now) {
   c.clearRect(0, 0, D.size, D.size);
   c.fillStyle = '#fffdf7'; c.fillRect(0, 0, D.size, D.size);
   // the picture appears under the pencil lines once finished
-  const rev = D.finished ? Math.min(1, (now - D.revealAt) / (save.calm ? 500 : 900)) : 0;
+  const rev = D.finished ? Math.max(0, Math.min(1, (now - D.revealAt) / (save.calm ? 500 : 900))) : 0;
   if (rev > 0 && D.art.complete) {
     c.save(); c.globalAlpha = rev;
     const sc = save.calm ? 1 : 1 + .04 * Math.sin(Math.min(1, rev) * Math.PI);
@@ -2009,7 +2054,9 @@ function drawDots(now) {
   const cv = $('#dot-board');
   const pos = (e) => { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
   cv.addEventListener('pointerdown', (e) => {
-    if (!D || D.finished) return;
+    if (!D) return;
+    primeSpeech();
+    if (D.finished) { if (dotTapReady(performance.now())) { e.preventDefault(); revealDots(); } return; }
     if (e.pointerType === 'pen') D.pen = true;
     else if (D.pen && e.pointerType === 'touch') return;
     if (D.ptr && D.ptr.id !== e.pointerId) return;
@@ -2034,7 +2081,7 @@ function drawDots(now) {
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 })();
 $('#dots-back').innerHTML = ICON.back; $('#dots-restart').innerHTML = ICON.restart;
-$('#dots-back').onclick = () => { SFX.tap(); D = null; renderHome(); };
+$('#dots-back').onclick = () => { SFX.tap(); D = null; try { speechSynthesis.cancel(); } catch (e) {} renderHome(); };
 $('#dots-restart').onclick = () => { SFX.tap(); if (D) startDots(D.t, D.lv); };
 $('#dots-sound').onclick = () => { save.sound = !save.sound; persist(); paintSound(); SFX.tap(); };
 $('#dot-again').onclick = () => { if (!D || performance.now() < D.readyAt) return; SFX.tap(); startDots(D.t, D.lv); };
