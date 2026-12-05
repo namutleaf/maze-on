@@ -2158,6 +2158,13 @@ $('#dot-next').onclick = () => { if (!D || performance.now() < D.readyAt) return
    ========================================================= */
 // [word, picture]: picture is an ART key, or the name of a drawn dot picture (defaults to the word)
 const TRACE_TIERS = [
+  // phonics first: one letter at a time, in ㄱㄴㄷ order; [letter, picture, letter name, a word that starts with it]
+  { name: 'ㄱㄴㄷ', jamo: true, words: [
+    ['ㄱ', 'bear', '기역', '곰'], ['ㄴ', '나비', '니은', '나비'], ['ㄷ', '달', '디귿', '달'], ['ㄹ', '레몬', '리을', '레몬'], ['ㅁ', '모자', '미음', '모자'],
+    ['ㅂ', '바나나', '비읍', '바나나'], ['ㅅ', '사과', '시옷', '사과'], ['ㅇ', '오리', '이응', '오리'], ['ㅈ', '자동차', '지읒', '자동차'], ['ㅊ', 'cheese', '치읓', '치즈'],
+    ['ㅋ', '컵', '키읔', '컵'], ['ㅌ', 'bunny', '티읕', '토끼'], ['ㅍ', '피자', '피읖', '피자'], ['ㅎ', '하트', '히읗', '하트'],
+    ['ㅏ', '아이스크림', '아', '아이스크림'], ['ㅑ', 'sheep', '야', '양'], ['ㅓ', '버섯', '어', '버섯'], ['ㅕ', '연필', '여', '연필'], ['ㅗ', '오리', '오', '오리'],
+    ['ㅛ', null, '요', ''], ['ㅜ', 'milk', '우', '우유'], ['ㅠ', '유령', '유', '유령'], ['ㅡ', '구름', '으', '구름'], ['ㅣ', 'igloo', '이', '이글루']] },
   { name: '한 글자', words: [['곰', 'bear'], ['별', 'star'], ['달'], ['해'], ['집', 'house'], ['배'], ['꽃'], ['컵'], ['양', 'sheep'], ['뼈', 'bone'], ['꿀', 'honey'], ['연'], ['종'], ['옷', '티셔츠'], ['차', '자동차'], ['게', 'crab']] },
   { name: '두 글자', words: [['사과'], ['토끼', 'bunny'], ['우유', 'milk'], ['당근', 'carrot'], ['딸기', 'strawberry'], ['수박', 'watermelon'], ['나무'], ['나비'], ['오리'], ['고래'], ['버섯'], ['구름'], ['풍선'], ['모자'], ['양말'], ['연필'], ['레몬'], ['달걀'], ['사탕'], ['피자'], ['하트'], ['개미', 'ant'], ['치즈', 'cheese'], ['과자', 'cookie'], ['선물', 'gift'], ['로켓', 'rocket'], ['조개', 'shell'], ['펭귄', 'penguin'], ['왕관'], ['편지'], ['유령'], ['번개'], ['텐트'], ['생쥐', 'mouse']] },
   { name: '세 글자', words: [['고양이', 'cat'], ['병아리', 'chick'], ['바나나'], ['옥수수', 'corn'], ['도토리', 'acorn'], ['물고기', 'fish'], ['자동차'], ['눈사람', 'snowman'], ['나뭇잎'], ['물방울'], ['돛단배'], ['강아지', 'puppy'], ['선인장'], ['꿀단지', 'honey'], ['이글루', 'igloo'], ['북극곰', 'polar'], ['외계인', 'alien']] }
@@ -2168,10 +2175,14 @@ function traceImgUri(ref) {
   const p = DRAWN_PICS.find(q => q.name === ref);
   return p ? drawnUri(p, p.fills[0]) : artUri('star');
 }
-const traceOrder = TRACE_TIERS.map((T, t) => shuffle(T.words.map(w => w), rng(hash('trace:' + t))));
+const traceOrder = TRACE_TIERS.map((T, t) => T.jamo ? T.words : shuffle(T.words.map(w => w), rng(hash('trace:' + (t - 1)))));
 
 let TR = null;
-function traceSave() { if (!save.trace) save.trace = { t: 0, lv: [0, 0, 0] }; return save.trace; }
+function traceSave() {
+  if (!save.trace) save.trace = { t: 0, lv: [0, 0, 0, 0] };
+  if (save.trace.lv.length === 3) { save.trace.lv.unshift(0); save.trace.t++; }   // the ㄱㄴㄷ tab was added in front
+  return save.trace;
+}
 function openTrace(t) {
   const sv = traceSave(); if (t != null) sv.t = t; persist();
   resetTheme(); show('trace');
@@ -2228,6 +2239,23 @@ function placeJamo(j, b, out) {
   if (PAIRS[j]) { const w = b[2] - b[0]; placeJamo(PAIRS[j][0], [b[0], b[1], b[0] + w * .47, b[3]], out); placeJamo(PAIRS[j][1], [b[0] + w * .53, b[1], b[2], b[3]], out); return; }
   for (const st of JAMO[j] || []) out.push(st.map(([x, y]) => [b[0] + (b[2] - b[0]) * x / 100, b[1] + (b[3] - b[1]) * y / 100]));
 }
+// keep the letter off the box edges, then sample densely with running length to follow the pencil
+function withSamples(out) {
+  return out.map(raw => raw.map(([x, y]) => [12 + x * .76, 12 + y * .76])).map(pts => {
+    const samples = [[pts[0][0], pts[0][1], 0]]; let L = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], seg = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(seg));
+      for (let k = 1; k <= n; k++) samples.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n, L + seg * k / n]);
+      L += seg;
+    }
+    return { pts, samples, L };
+  });
+}
+function jamoStrokes(j) {
+  const out = [], standing = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅣ'.includes(j), lying = 'ㅗㅛㅜㅠㅡ'.includes(j);
+  placeJamo(j, standing ? [26, 2, 78, 98] : lying ? [4, 4, 96, 96] : [8, 6, 92, 94], out);
+  return withSamples(out);
+}
 function syllableStrokes(ch) {
   const code = ch.charCodeAt(0) - 0xAC00;
   if (code < 0 || code > 11171) return [];
@@ -2244,29 +2272,21 @@ function syllableStrokes(ch) {
     if (jong) { placeJamo(cho, [8, 6, 56, 52], out); placeJamo(jung, [54, 2, 94, 62], out); placeJamo(jong, [16, 64, 84, 96], out); }
     else { placeJamo(cho, [8, 12, 58, 88], out); placeJamo(jung, [56, 4, 94, 96], out); }
   }
-  // keep the letter off the box edges, then sample densely with running length to follow the pencil
-  return out.map(raw => raw.map(([x, y]) => [12 + x * .76, 12 + y * .76])).map(pts => {
-    const samples = [[pts[0][0], pts[0][1], 0]]; let L = 0;
-    for (let i = 1; i < pts.length; i++) {
-      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], seg = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(seg));
-      for (let k = 1; k <= n; k++) samples.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n, L + seg * k / n]);
-      L += seg;
-    }
-    return { pts, samples, L };
-  });
+  return withSamples(out);
 }
 
 /* ---- the game ---- */
 function startTrace(t, lv) {
-  const order = traceOrder[t], [word, ref] = order[lv % order.length];
+  const order = traceOrder[t], [word, ref, jname, jword] = order[lv % order.length], jamo = !!TRACE_TIERS[t].jamo;
   const r = rng(hash(`trace:${t}:${lv}`));
-  TR = { t, lv, word, chars: [...word], boxes: [...word].map(ch => ({ ch, strokes: syllableStrokes(ch), cur: 0, inks: [], done: false, doneAt: 0,
-      wide: (ch.charCodeAt(0) - 0xAC00) % 28 ? .06 : .085 })),   // letters with a bottom consonant get thinner strokes
+  TR = { t, lv, word, jamo, sayText: jamo ? (jword ? `${jname}, ${jword}` : jname) : word, shown: jamo ? jname : word,
+    chars: [...word], boxes: [...word].map(ch => ({ ch, strokes: jamo ? jamoStrokes(ch) : syllableStrokes(ch), cur: 0, inks: [], done: false, doneAt: 0,
+      wide: jamo ? .1 : (ch.charCodeAt(0) - 0xAC00) % 28 ? .06 : .085 })),   // letters with a bottom consonant get thinner strokes
     att: null, finished: false, ptr: null, pen: false, said: false, readyAt: 0, lastAct: performance.now(), demo: null, warnAt: 0,
     color: PENCILS[(r() * PENCILS.length) | 0] };
-  $('#trace-title').textContent = `따라쓰기 · ${lv + 1}번째 낱말`;
-  $('#trace-pic').src = traceImgUri(ref || word);
-  $('#trace-say').innerHTML = `${SAY_ICON}<span>${word}</span>`;
+  $('#trace-title').textContent = jamo ? `따라쓰기 · ${word} ${jname}` : `따라쓰기 · ${lv + 1}번째 낱말`;
+  const pic = $('#trace-pic'); pic.hidden = jamo && !ref; if (!pic.hidden) pic.src = traceImgUri(ref || word);
+  $('#trace-say').innerHTML = `${SAY_ICON}<span>${jamo ? `${word} ${jname}${jword ? ' · ' + jword : ''}` : word}</span>`;
   $('#trace-btns').hidden = true;
   traceLayout();
   traceBubble('초록 점에서 시작해서 화살표 방향으로 써요', 3200);
@@ -2280,7 +2300,7 @@ function traceLayout() {
   if (!TR) return;
   const wrap = $('#trace-wrap'), cv = $('#trace-board'), n = TR.chars.length;
   const W = wrap.clientWidth, H = wrap.clientHeight - 8, gap = 10;
-  const bs = Math.max(90, Math.floor(Math.min((W - gap * (n - 1)) / n, H, 340)));
+  const bs = Math.max(90, Math.floor(Math.min((W - gap * (n - 1)) / n, H, TR.jamo ? 480 : 340)));
   const w = bs * n + gap * (n - 1), h = bs, dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   Object.assign(TR, { bs, gap, w, h, dpr, ctx: cv.getContext('2d') });
@@ -2295,18 +2315,24 @@ const curBoxIdx = () => TR.boxes.findIndex(b => !b.done);
 // syllable units (0..100 in box i) <-> canvas pixels
 const spx = (i, p) => [i * (TR.bs + TR.gap) + p[0] / 100 * TR.bs, p[1] / 100 * TR.bs];
 function sunit(x, y) { const i = Math.floor(x / (TR.bs + TR.gap)); return { i, p: [(x - i * (TR.bs + TR.gap)) / TR.bs * 100, y / TR.bs * 100] }; }
-const START_TOL = 12, PATH_TOL = 12, END_TOL = 9;
+const START_TOL = 20, PATH_TOL = 15, END_TOL = 11;
 
 function traceDown(x, y) {
   const bi = curBoxIdx(); if (bi < 0) return;
   const B = TR.boxes[bi], S = B.strokes[B.cur], { i, p } = sunit(x, y);
   TR.lastAct = performance.now(); TR.demo = null;
-  if (i !== bi || Math.hypot(p[0] - S.pts[0][0], p[1] - S.pts[0][1]) > START_TOL) {
+  // a touch near the green dot, or anywhere on the first part of the stroke, starts writing from there
+  let start = null, bd = 1e9;
+  if (i === bi) for (const q of S.samples) {
+    if (q[2] > Math.max(18, S.L * .4)) break;
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; start = q; }
+  }
+  if (!start || bd > START_TOL) {
     TR.att = null; TR.hintAt = performance.now();
     if (performance.now() - TR.warnAt > 1500) { TR.warnAt = performance.now(); traceBubble('초록 점에서 시작해요', 1600); tone(300, .1, 'sine', .05); }
     return;
   }
-  TR.att = { pts: [p], prog: 0 };
+  TR.att = { pts: [p], prog: start[2] };
   traceFollow(p);
 }
 function traceFollow(p) {
@@ -2342,8 +2368,8 @@ function traceFinish() {
   TR.finished = true;
   const sv = traceSave(); sv.lv[TR.t] = Math.max(sv.lv[TR.t], TR.lv + 1); persist();
   SFX.win(); confetti();
-  queueSay(TR.word);   // read out as the finger lifts
-  setTimeout(() => { if (TR === me) traceBubble(`${TR.word}! 잘 썼어요`, 3500); }, 400);
+  queueSay(TR.sayText);   // read out as the finger lifts
+  setTimeout(() => { if (TR === me) traceBubble(`${TR.shown}! 잘 썼어요`, 3500); }, 400);
   const row = $('#trace-btns'); row.hidden = false; row.classList.add('arming'); TR.readyAt = now + 1300;
   setTimeout(() => row.classList.remove('arming'), 1300);
 }
@@ -2427,7 +2453,7 @@ function drawTrace(now) {
     if (TR.ptr && TR.ptr.id !== e.pointerId) return;
     e.preventDefault(); audio();
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-    if (!TR.said) { TR.said = true; queueSay(TR.word); }   // first touch: hear the word
+    if (!TR.said) { TR.said = true; queueSay(TR.sayText); }   // first touch: hear the word
     TR.ptr = { id: e.pointerId };
     const p = pos(e); traceDown(p.x, p.y);
   });
@@ -2454,7 +2480,7 @@ $('#trace-back').innerHTML = ICON.back; $('#trace-restart').innerHTML = ICON.res
 $('#trace-back').onclick = () => { SFX.tap(); TR = null; renderHome(); };
 $('#trace-restart').onclick = () => { SFX.tap(); if (TR) startTrace(TR.t, TR.lv); };
 $('#trace-sound').onclick = () => { save.sound = !save.sound; persist(); paintSound(); SFX.tap(); };
-$('#trace-say').onclick = () => { if (TR) { audio(); say(TR.word); } };
+$('#trace-say').onclick = () => { if (TR) { audio(); say(TR.sayText); } };
 $('#trace-demo').onclick = () => { if (TR && !TR.finished) { SFX.tap(); TR.demo = { t0: performance.now() }; TR.att = null; } };
 $('#trace-again').onclick = () => { if (!TR || performance.now() < TR.readyAt) return; SFX.tap(); startTrace(TR.t, TR.lv); };
 $('#trace-next').onclick = () => { if (!TR || performance.now() < TR.readyAt) return; SFX.tap(); startTrace(TR.t, TR.lv + 1); };
