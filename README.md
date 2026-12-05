@@ -21,7 +21,25 @@ Difficulty (by age) and place (theme) are separate. Each difficulty level goes t
 | 열쇠 찾기 | 8–9 | 10×11 ~ 15×16 | Key needed |
 | 어둠 탐험 | 10 | 13×15 ~ 19×22 | Darkness (only nearby cells visible) |
 
-Places: 꽃밭 (flower garden), 숲속 (forest), 바다 (sea), 눈나라 (snow land), 우주 (space), 도시 (city), 개미굴 (ant tunnel), 하수도 (sewer), 피라미드 (pyramid), 목장 (ranch), 도로 (road), 아파트 (apartment), 사막 (desert). Each place has its own colors, wall and floor colors, decorations, default friends and goals (for example 하수도: mouse → cheese, 피라미드: treasure chest, 도로: finish flag, 사막: watermelon).
+Places: 꽃밭 (flower garden), 숲속 (forest), 바다 (sea), 눈나라 (snow land), 우주 (space), 도시 (city), 개미굴 (ant tunnel), 하수도 (sewer), 피라미드 (pyramid), 목장 (ranch), 도로 (road), 아파트 (apartment), 사막 (desert). Each place has its own colors, wall and floor colors, decorations and default friends.
+
+The goal belongs to the friend, not the place: each friend heads for something it likes, in any place and with a chosen friend too.
+
+| Friend | Goal |
+|---|---|
+| 토끼 bunny | 당근, 딸기 |
+| 병아리 chick | 옥수수 |
+| 곰돌이 bear | 꿀단지, 물고기 |
+| 북극곰 polar bear | 물고기 |
+| 고슴도치 hedgehog | 도토리, 딸기, 수박 |
+| 고양이 cat | 물고기, 우유 |
+| 꽃게 crab | 조개 |
+| 펭귄 penguin | 물고기 |
+| 우주 강아지 puppy | 뼈다귀 |
+| 외계인 alien | 로켓, 행성 |
+| 개미 ant | 과자, 수박 |
+| 생쥐 mouse | 치즈, 과자 |
+| 아기 양 sheep | 클로버 |
 
 ## Choosing a friend
 With "친구 고르기" on the home or stage screen, the child picks one friend (13 kinds × color) and an accessory (ribbon, flower, crown, party hat). That friend appears in every difficulty and every place. Choosing "매번 바뀌어요" goes back to the friend changing each stage.
@@ -33,6 +51,13 @@ With "친구 고르기" on the home or stage screen, the child picks one friend 
 - Going over a line again makes it darker, like a real colored pencil. There are 5 pencil colors.
 - When the line reaches the goal, the friend runs along the way. With the keyboard, the arrow keys draw one cell at a time.
 - While an Apple Pencil is on the screen, a resting palm is ignored.
+
+## Bonus: connect the dots (점잇기)
+A separate card at the bottom of the home screen. Join numbered dots in order with a finger or Apple Pencil; going back to dot 1 closes the shape, and the real picture fades in with its name ("도토리예요!").
+- Age tabs: 3살 (4–6 big dots), 4–5살 (6–10), 6–7살 (10–16), 8–9살 (16–26), 10살 (26–40).
+- 16 pictures (house, gift, cheese, shell, igloo, treasure chest, watermelon, corn, fish, strawberry, milk, acorn, honey pot, carrot, rocket, star). Each is an outline path; its corners are kept as dots and the rest are spread evenly along the outline, so one picture works for any dot count. Pictures that need many corners (star, rocket) only appear from 4–5살 up.
+- Drag from the last dot (a dashed line follows the finger), or just tap the next dot. For 3살 and 4–5살 the next dot always glows; for older kids it glows after 5 seconds without progress.
+- Calm mode applies here too. Progress per age tab is saved in the browser.
 
 ## Calm mode (순한 모드)
 A checkbox on the home screen and the stage screen (both stay in sync). When it is on, success has no confetti, sparkle bursts, hopping or popping animations, and no screen shaking. The fanfare becomes one soft sound. Good for kids who are sensitive to stimulation. The setting is saved in the browser.
