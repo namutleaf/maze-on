@@ -2321,18 +2321,28 @@ function traceDown(x, y) {
   const bi = curBoxIdx(); if (bi < 0) return;
   const B = TR.boxes[bi], S = B.strokes[B.cur], { i, p } = sunit(x, y);
   TR.lastAct = performance.now(); TR.demo = null;
-  // a touch near the green dot, or anywhere on the first part of the stroke, starts writing from there
+  const A = TR.att;
+  // lifted part way: touching where it stopped carries on with the same stroke
+  if (A && A.paused && i === bi) {
+    const q = pointAt(S, A.prog);
+    if (Math.hypot(q[0] - p[0], q[1] - p[1]) <= START_TOL) { A.paused = false; A.segs.push([p]); traceFollow(p); return; }
+  }
+  // a touch near the green dot, or a little way along the start of the stroke, starts writing;
+  // any bit skipped at the start is filled in so the letter never ends up with a gap
   let start = null, bd = 1e9;
   if (i === bi) for (const q of S.samples) {
-    if (q[2] > Math.max(18, S.L * .4)) break;
+    if (q[2] > Math.max(12, S.L * .2)) break;
     const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; start = q; }
   }
   if (!start || bd > START_TOL) {
-    TR.att = null; TR.hintAt = performance.now();
-    if (performance.now() - TR.warnAt > 1500) { TR.warnAt = performance.now(); traceBubble('초록 점에서 시작해요', 1600); tone(300, .1, 'sine', .05); }
+    if (performance.now() - TR.warnAt > 1500) {
+      TR.warnAt = performance.now(); tone(300, .1, 'sine', .05);
+      traceBubble(A && A.paused ? '멈춘 곳(초록 점)에서 이어서 그려요' : '초록 점에서 시작해요', 1800);
+    }
     return;
   }
-  TR.att = { pts: [p], prog: start[2] };
+  const lead = S.samples.filter(q => q[2] < start[2]).map(q => [q[0], q[1]]);
+  TR.att = { segs: [lead.concat([p])], prog: start[2], paused: false };
   traceFollow(p);
 }
 function traceFollow(p) {
@@ -2345,7 +2355,7 @@ function traceFollow(p) {
   }
   if (!best || bd > PATH_TOL) { traceFail('선을 따라 천천히 그려요'); return; }
   A.prog = Math.max(A.prog, best[2]);
-  A.pts.push(p);
+  A.segs[A.segs.length - 1].push(p);
   const end = S.pts[S.pts.length - 1];
   if (A.prog >= S.L - 6 && Math.hypot(p[0] - end[0], p[1] - end[1]) <= END_TOL) traceStrokeDone(bi);
 }
@@ -2355,7 +2365,7 @@ function traceFail(msg) {
 }
 function traceStrokeDone(bi) {
   const B = TR.boxes[bi];
-  B.inks[B.cur] = TR.att.pts; TR.att = null; TR.lastAct = performance.now();
+  B.inks[B.cur] = TR.att.segs; TR.att = null; TR.lastAct = performance.now();
   B.cur++;
   tone(560 + B.cur * 70, .1, 'triangle', .08);
   if (B.cur >= B.strokes.length) {
@@ -2399,7 +2409,7 @@ function drawTrace(now) {
     B.strokes.forEach((S, k) => { c.strokeStyle = k < B.cur ? '#efe9f5' : active && k === B.cur ? '#cfc6dd' : '#e4deec'; strokePath(c, i, S); c.stroke(); });
     c.restore();
     // what the child has written
-    B.inks.forEach(pts => pencilPath(c, i, pts, pw));
+    B.inks.forEach(segs => segs.forEach(pts => pencilPath(c, i, pts, pw)));
     if (B.done) { const s = bs * .2 * (save.calm ? 1 : Math.min(1, (now - B.doneAt) / 300)); if (IMG.star.complete && s > 0) c.drawImage(IMG.star, x + bs - s - 6, 6, s, s); }
   });
   if (bi < 0) return;
@@ -2413,7 +2423,7 @@ function drawTrace(now) {
     c.fillStyle = '#8a7fa3'; c.beginPath(); c.moveTo(ex + Math.cos(a) * ah * .6, ey + Math.sin(a) * ah * .6);
     c.lineTo(ex + Math.cos(a + 2.5) * ah, ey + Math.sin(a + 2.5) * ah); c.lineTo(ex + Math.cos(a - 2.5) * ah, ey + Math.sin(a - 2.5) * ah); c.fill();
   }
-  const [sx, sy] = spx(bi, S.pts[0]), pulse = save.calm ? .5 : .5 + .5 * Math.sin(now / 240);
+  const [sx, sy] = spx(bi, TR.att && TR.att.paused ? pointAt(S, TR.att.prog) : S.pts[0]), pulse = save.calm ? .5 : .5 + .5 * Math.sin(now / 240);
   c.fillStyle = `rgba(67, 176, 92, ${.25 + .2 * pulse})`; c.beginPath(); c.arc(sx, sy, bs * (.06 + .02 * pulse), 0, Math.PI * 2); c.fill();
   c.fillStyle = '#43b05c'; c.beginPath(); c.arc(sx, sy, bs * .035, 0, Math.PI * 2); c.fill();
   // stroke numbers for this letter
@@ -2427,7 +2437,7 @@ function drawTrace(now) {
   });
   c.restore();
   // the stroke being written right now
-  if (TR.att) pencilPath(c, bi, TR.att.pts, pw);
+  if (TR.att) TR.att.segs.forEach(pts => pencilPath(c, bi, pts, pw));
   // show how it goes: on "순서 보기", or by itself when the child waits
   const idle = now - TR.lastAct;
   let demo = null;
@@ -2458,10 +2468,10 @@ function drawTrace(now) {
     const p = pos(e); traceDown(p.x, p.y);
   });
   cv.addEventListener('pointermove', (e) => {
-    if (!TR || !TR.ptr || TR.ptr.id !== e.pointerId || TR.finished || !TR.att) return;
+    if (!TR || !TR.ptr || TR.ptr.id !== e.pointerId || TR.finished || !TR.att || TR.att.paused) return;
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     for (const ev of (evs.length ? evs : [e])) {
-      const p = pos(ev), { i, p: u } = sunit(p.x, p.y), last = TR.att.pts[TR.att.pts.length - 1];
+      const p = pos(ev), { i, p: u } = sunit(p.x, p.y), seg = TR.att.segs[TR.att.segs.length - 1], last = seg[seg.length - 1];
       if (i !== curBoxIdx()) { traceFail('칸 안에서 써요'); break; }
       if (Math.hypot(u[0] - last[0], u[1] - last[1]) < 1) continue;
       traceFollow(u); TR.lastAct = performance.now();
@@ -2471,7 +2481,7 @@ function drawTrace(now) {
   const up = (e) => {
     if (!TR || !TR.ptr || TR.ptr.id !== e.pointerId) return;
     TR.ptr = null;
-    if (TR.att) traceFail('끝까지 이어서 그려요');   // lifted before the end: try this stroke again
+    if (TR.att && !TR.att.paused) { TR.att.paused = true; TR.lastAct = performance.now(); traceBubble('초록 점에서 이어서 그려요', 1800); }   // lifted part way: keep it, carry on later
     flushSay();   // still inside the lift, so iPad lets it speak
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
