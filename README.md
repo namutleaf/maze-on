@@ -61,6 +61,7 @@ A separate card at the bottom of the home screen. Join numbered dots in order wi
 - With the sound button off, nothing is read aloud (the tap still unlocks after 2 seconds). The voice depends on the device: iPad/iPhone and Chrome have Korean voices; a device without one stays silent.
 - Draw freely like a colored pencil on paper: lines are not straightened or snapped, wobbles stay, and you can lift and continue anywhere. Touching the next dot with the line counts it. For 3살 and 4–5살 the next dot always glows; for older kids it glows after 5 seconds without progress.
 - Calm mode applies here too. Progress per age tab is saved in the browser.
+- The grid button (top right) opens a picker for any picture in any age tab. There are no locks in bonus play. Finished pictures show what they were and get a star; the rest stay a "?" surprise.
 
 ## Bonus: tracing Korean words (따라쓰기)
 Another card on the home screen. A word appears in notebook boxes (with a dashed cross), with its picture, a 🔊 button that reads it aloud and a "👀 순서 보기" button that animates the stroke order of the current letter.
@@ -69,6 +70,7 @@ Another card on the home screen. A word appears in notebook boxes (with a dashed
 - Writing is limited to stroke order: the stroke to write now shows a pulsing green start dot, a dashed middle line, an arrow at the end and its number (the remaining strokes show their numbers in gray). A stroke counts only if it starts near the green dot (or a little way into the stroke, at most max(12 units, 20%) — the skipped start is filled in), stays near the line (going forward, no skipping ahead) and reaches the end. Starting elsewhere draws nothing; leaving the line erases that try with a short hint ("초록 점에서 시작해요", "선을 따라 천천히 그려요"). Lifting the pencil mid-stroke keeps the line drawn so far: the green dot moves to where it stopped ("초록 점에서 이어서 그려요") and the child carries on from there, so a lifted ㅌ never ends up looking like 三. The child's own wobbly pencil line is kept for every accepted stroke.
 - If the child waits 3.5 seconds, a pencil dot shows how the current stroke goes.
 - When every stroke of every letter is written, the word is read aloud and the next-word button appears.
+- The grid button (top right) lists every letter or word of each tab, so a child can go straight to, say, ㄹ or 고양이. Nothing is locked; written ones get a star.
 
 ## Reading aloud
 점잇기 and 따라쓰기 read words with the device's Korean voice (Web Speech API). iPad/iPhone Safari only allows speech inside a real tap, so speech is queued and spoken on the next touchend/click (or after 1.5 s on desktops). If the device has no Korean voice, nothing is read (an English voice reading Hangul sounds wrong and scary). The parents' box on the home screen has a "🔊 목소리 확인" button that speaks a test line and shows which Korean voice was found and whether it started, finished or failed.

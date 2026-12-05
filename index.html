@@ -188,6 +188,18 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .win-btns button.primary { background: var(--sun); box-shadow: 0 4px 0 #d9a800; }
 .win-btns button:active { transform: translateY(3px); box-shadow: none; }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; width: 100%; height: 100%; }
+.bonus-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.bonus-tile { position: relative; aspect-ratio: 1; border-radius: 20px; background: #f4f1f8; box-shadow: 0 4px 0 var(--shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; min-width: 0; }
+.bonus-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+.bonus-tile.done { background: #e6f6e3; }
+.bonus-tile.here { outline: 4px solid var(--sun); }
+.bonus-tile img { width: 54%; }
+.bonus-tile .q { width: 54%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #fff; font-family: var(--font-display); font-size: 26px; color: #b9a6ff; }
+.bonus-tile .ch { font-family: var(--font-display); font-size: 30px; line-height: 1.1; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.bonus-tile .ch.long { font-size: 22px; }
+.bonus-tile .num { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.bonus-tile .tick { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; }
 .overlay[hidden], #confetti[hidden] { display: none !important; }
 
 /* calm mode: the win card just appears, nothing bounces or pops */
@@ -313,6 +325,7 @@ body.calm .win-card h3 { color: var(--ink); }
   <div class="topbar">
     <button class="icon-btn" id="dots-back" aria-label="처음으로"></button>
     <h2 id="dots-title">점잇기</h2>
+    <button class="icon-btn" id="dots-pick" aria-label="그림 고르기"></button>
     <button class="icon-btn" id="dots-restart" aria-label="다시 하기"></button>
     <button class="icon-btn" id="dots-sound" aria-label="소리 켜기/끄기"></button>
   </div>
@@ -331,6 +344,7 @@ body.calm .win-card h3 { color: var(--ink); }
   <div class="topbar">
     <button class="icon-btn" id="trace-back" aria-label="처음으로"></button>
     <h2 id="trace-title">따라쓰기</h2>
+    <button class="icon-btn" id="trace-pick" aria-label="낱말 고르기"></button>
     <button class="icon-btn" id="trace-restart" aria-label="다시 쓰기"></button>
     <button class="icon-btn" id="trace-sound" aria-label="소리 켜기/끄기"></button>
   </div>
@@ -364,6 +378,14 @@ body.calm .win-card h3 { color: var(--ink); }
     <div class="picker-grid" id="picker-grid"></div>
     <div id="acc-wrap" hidden><h4>꾸미기</h4><div class="picker-grid small" id="acc-row"></div></div>
     <div class="win-btns"><button id="picker-cancel">그만</button><button id="picker-done" class="primary">이 친구로 할래요</button></div>
+  </div>
+</div>
+<div class="overlay" id="bonus-pick" hidden>
+  <div class="picker-card" role="dialog" aria-labelledby="bonus-pick-title">
+    <div class="picker-head"><h3 id="bonus-pick-title"></h3></div>
+    <div class="dot-tabs" id="bonus-pick-tabs"></div>
+    <div class="bonus-grid" id="bonus-pick-grid"></div>
+    <div class="win-btns"><button id="bonus-pick-close">닫기</button></div>
   </div>
 </div>
 <canvas id="confetti" hidden></canvas>
@@ -703,6 +725,7 @@ const ICON = {
   back2: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-7 7 7 7M19 5l-7 7 7 7"/></svg>',
   fwd2: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l7 7-7 7M5 5l7 7-7 7"/></svg>',
   hint: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z" fill="#ffd23f"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="#ffd23f" stroke="#3a2e4a" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
   restart: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
   soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#ffd23f"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="#3a2e4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#e6e1ee"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
@@ -1063,7 +1086,7 @@ function renderHome() {
     b.onclick = () => { SFX.tap(); openWorld(i); };
     list.appendChild(b);
   });
-  const dv = save.dots ? save.dots.lv.reduce((a, b) => a + b, 0) : 0, bonus = document.createElement('button');
+  const dv = save.dots ? dotsSave().got.reduce((a, g) => a + g.length, 0) : 0, bonus = document.createElement('button');
   bonus.className = 'world-card bonus';
   bonus.innerHTML = `<div class="pics"><img src="${artUri('star')}" alt=""><img src="${artUri('carrot')}" alt=""></div>
     <div><span class="age">번외 놀이</span><div class="name">점잇기</div>
@@ -1071,12 +1094,12 @@ function renderHome() {
     <div class="prog">완성한 그림 ${dv.toLocaleString()}개</div></div>`;
   bonus.onclick = () => { SFX.tap(); openDots(); };
   list.appendChild(bonus);
-  const tv = save.trace ? save.trace.lv.reduce((a, b) => a + b, 0) : 0, write = document.createElement('button');
+  const tv = save.trace ? traceSave().got.reduce((a, g) => a + g.length, 0) : 0, write = document.createElement('button');
   write.className = 'world-card bonus write';
   write.innerHTML = `<div class="pics"><img src="${artUri('bunny')}" alt=""><img src="${traceImgUri('연필')}" alt=""></div>
     <div><span class="age">번외 놀이</span><div class="name">따라쓰기</div>
     <div class="desc">회색 글자를 색연필로 따라 써요</div>
-    <div class="prog">쓴 낱말 ${tv.toLocaleString()}개</div></div>`;
+    <div class="prog">쓴 글자·낱말 ${tv.toLocaleString()}개</div></div>`;
   write.onclick = () => { SFX.tap(); openTrace(); };
   list.appendChild(write);
   show('home');
@@ -1905,7 +1928,11 @@ function dotLevel(t, lv) {
   return { pic, pts, cx, cy, pal: (r() * (pic.art ? ART[pic.art].pals.length : pic.fills.length)) | 0, color: PENCILS[(r() * PENCILS.length) | 0] };
 }
 
-function dotsSave() { if (!save.dots) save.dots = { t: 0, lv: [0, 0, 0, 0, 0] }; return save.dots; }
+function dotsSave() {
+  if (!save.dots) save.dots = { t: 0, lv: [0, 0, 0, 0, 0] };
+  if (!save.dots.got) save.dots.got = save.dots.lv.map(n => Array.from({ length: n }, (_, i) => i));   // finished pictures, by number
+  return save.dots;
+}
 function openDots(t) {
   const sv = dotsSave(); if (t != null) sv.t = t; persist();
   resetTheme(); show('dots');
@@ -2023,7 +2050,7 @@ function finishDots() {
   const now = performance.now(), me = D;
   D.finished = true; D.wordAt = now; D.revealAt = Infinity; D.spoken = false;
   clearTimeout(dotBubbleT); $('#dot-bubble').classList.add('hide');
-  const sv = dotsSave(); sv.lv[D.t] = Math.max(sv.lv[D.t], D.lv + 1); persist();
+  const sv = dotsSave(); sv.lv[D.t] = Math.max(sv.lv[D.t], D.lv + 1); markGot(sv.got[D.t], D.lv); persist();
   tone(784, .18, 'sine', .08);
   queueSay(picName(me.pic), () => { me.spoken = true; });   // spoken when the finger lifts
 }
@@ -2180,10 +2207,11 @@ const traceOrder = TRACE_TIERS.map((T, t) => T.jamo ? T.words : shuffle(T.words.
 let TR = null;
 function traceSave() {
   if (!save.trace) save.trace = { t: 0, lv: [0, 0, 0, 0] };
-  if (save.trace.lv.length === 3) { save.trace.lv.unshift(0); save.trace.t++; }   // the ㄱㄴㄷ tab was added in front
+  if (save.trace.lv.length === 3) { save.trace.lv.unshift(0); save.trace.t++; if (save.trace.got) save.trace.got.unshift([]); }   // the ㄱㄴㄷ tab was added in front
+  if (!save.trace.got) save.trace.got = save.trace.lv.map((n, t) => Array.from({ length: Math.min(n, traceOrder[t].length) }, (_, i) => i));   // finished words, by place in the list
   return save.trace;
 }
-function openTrace(t) {
+function openTrace(t, lv) {
   const sv = traceSave(); if (t != null) sv.t = t; persist();
   resetTheme(); show('trace');
   const box = $('#trace-tabs'); box.innerHTML = '';
@@ -2192,7 +2220,7 @@ function openTrace(t) {
     b.setAttribute('aria-pressed', i === sv.t); b.onclick = () => { SFX.tap(); openTrace(i); };
     box.appendChild(b);
   });
-  startTrace(sv.t, sv.lv[sv.t]);
+  startTrace(sv.t, lv ?? sv.lv[sv.t]);
 }
 /* ---- Hangul by strokes: every syllable is built from its jamo, each jamo from strokes
    in the order Korean children learn (top to bottom, left to right). Coordinates are 0..100
@@ -2376,7 +2404,7 @@ function traceStrokeDone(bi) {
 function traceFinish() {
   const now = performance.now(), me = TR;
   TR.finished = true;
-  const sv = traceSave(); sv.lv[TR.t] = Math.max(sv.lv[TR.t], TR.lv + 1); persist();
+  const sv = traceSave(); sv.lv[TR.t] = Math.max(sv.lv[TR.t], TR.lv + 1); markGot(sv.got[TR.t], TR.lv % traceOrder[TR.t].length); persist();
   SFX.win(); confetti();
   queueSay(TR.sayText);   // read out as the finger lifts
   setTimeout(() => { if (TR === me) traceBubble(`${TR.shown}! 잘 썼어요`, 3500); }, 400);
@@ -2493,6 +2521,57 @@ $('#trace-sound').onclick = () => { save.sound = !save.sound; persist(); paintSo
 $('#trace-say').onclick = () => { if (TR) { audio(); say(TR.sayText); } };
 $('#trace-demo').onclick = () => { if (TR && !TR.finished) { SFX.tap(); TR.demo = { t0: performance.now() }; TR.att = null; } };
 $('#trace-again').onclick = () => { if (!TR || performance.now() < TR.readyAt) return; SFX.tap(); startTrace(TR.t, TR.lv); };
+/* ---------- picking a picture or a word in the bonus games ----------
+   Bonus play has no locks: any picture or letter can be picked. Finished ones get a check. */
+function markGot(list, i) { if (!list.includes(i)) list.push(i); }
+let bonusPick = null;
+function openBonusPick(kind) {
+  const isDots = kind === 'dots', sv = isDots ? dotsSave() : traceSave();
+  bonusPick = { kind, t: isDots ? (D ? D.t : sv.t) : (TR ? TR.t : sv.t) };
+  renderBonusPick(); $('#bonus-pick').hidden = false;
+}
+function renderBonusPick() {
+  const { kind, t } = bonusPick, isDots = kind === 'dots', sv = isDots ? dotsSave() : traceSave();
+  const tiers = isDots ? DOT_TIERS : TRACE_TIERS;
+  $('#bonus-pick-title').textContent = isDots ? '어떤 그림을 할까요?' : '무엇을 써 볼까요?';
+  const tabs = $('#bonus-pick-tabs'); tabs.innerHTML = '';
+  tiers.forEach((T, i) => {
+    const b = document.createElement('button'); b.className = 'dot-tab'; b.textContent = isDots ? T.age : T.name;
+    b.setAttribute('aria-pressed', i === t); b.onclick = () => { SFX.tap(); bonusPick.t = i; renderBonusPick(); };
+    tabs.appendChild(b);
+  });
+  const grid = $('#bonus-pick-grid'); grid.innerHTML = '';
+  const n = isDots ? dotOrder[t].length : traceOrder[t].length, got = sv.got[t];
+  const cur = isDots ? (D && D.t === t ? D.lv % n : -1) : (TR && TR.t === t ? TR.lv % n : -1);
+  for (let i = 0; i < n; i++) {
+    const done = got.includes(i), b = document.createElement('button');
+    b.className = 'bonus-tile' + (done ? ' done' : '') + (i === cur ? ' here' : '');
+    let face, label;
+    if (isDots) {
+      const pic = dotOrder[t][i];
+      // finished pictures show what they were; the rest stay a surprise
+      face = done ? `<img src="${picImg(pic, 0).src}" alt="">` : `<span class="q" aria-hidden="true">?</span>`;
+      label = done ? `${i + 1}번 ${picName(pic)}` : `${i + 1}번 그림`;
+    } else {
+      const [word, , jname] = traceOrder[t][i];
+      face = `<span class="ch${word.length > 2 ? ' long' : ''}">${word}</span>`;
+      label = `${i + 1}번 ${TRACE_TIERS[t].jamo ? jname : word}`;
+    }
+    b.innerHTML = `${face}<span class="num">${i + 1}</span>` + (done ? `<span class="tick">${ICON.starOn}</span>` : '');
+    b.setAttribute('aria-label', label + (done ? ' (다 했어요)' : ''));
+    b.onclick = () => {
+      SFX.tap(); $('#bonus-pick').hidden = true;
+      if (isDots) { const s = dotsSave(); s.t = t; persist(); renderDotTabs(); startDots(t, i); }
+      else { openTrace(t, i); }
+    };
+    grid.appendChild(b);
+  }
+}
+$('#dots-pick').onclick = () => { SFX.tap(); openBonusPick('dots'); };
+$('#trace-pick').onclick = () => { SFX.tap(); openBonusPick('trace'); };
+$('#bonus-pick').onclick = (e) => { if (e.target.id === 'bonus-pick') $('#bonus-pick').hidden = true; };
+$('#bonus-pick-close').onclick = () => { SFX.tap(); $('#bonus-pick').hidden = true; };
+$('#dots-pick').innerHTML = ICON.grid; $('#trace-pick').innerHTML = ICON.grid;
 $('#trace-next').onclick = () => { if (!TR || performance.now() < TR.readyAt) return; SFX.tap(); startTrace(TR.t, TR.lv + 1); };
 
 /* parents: check whether this device can read words aloud */
