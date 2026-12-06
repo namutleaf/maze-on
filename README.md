@@ -78,8 +78,8 @@ Another card on the home screen.
   - 쉬운 그림: 43 simple shapes with one or a few areas.
   - 친구들: the 12 friends.
   - 먹을 것·물건: 21 rewards and things.
-  - 그림 장면: 24 scenes for older children. Each puts a friend and something it likes in a field, at the beach, under the night sky or on a snowy day, with 20–55 areas.
-- Every picture is made from the game's own drawings by taking the colors out. Lines stay dark, shapes turn white, and filled shapes that had no outline get one.
+  - 그림 장면: 144 scenes for older children: each of the 12 friends in each of 12 places (들판, 바닷가, 밤하늘, 눈 오는 날, 숲속, 꽃밭, 바닷속, 우주, 비 오는 날, 무지개 언덕, 캠핑장, 산골짜기), with something it likes. Each has its own seeded layout (side, trees, stars, flowers…) and 20–96 areas, about 39 on average.
+- Every picture is made from the game's own drawings by taking the colors out. Lines stay dark, every other shape turns white (even a navy penguin), and filled shapes that had no outline get one.
 - The page is split into areas at the lines (a flood fill at 1024×1024). A stroke colors only the area it started in, so color never runs over a line. A stroke that starts on a line goes to the nearest area.
 - Tools:
   - ✏️ 색연필: grainy colored pencil, drawn as one continuous line per stroke.
