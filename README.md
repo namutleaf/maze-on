@@ -75,11 +75,12 @@ Another card on the home screen. A word appears in notebook boxes (with a dashed
 ## Bonus: coloring book (색칠공부)
 Another card on the home screen.
 - Picture tabs:
+  - 이야기 그림 (first tab): hand-picked story pages, e.g. 당근 뽑는 토끼. Each is an outside drawing traced into one ink path (`STORY_PICS`), with gaps closed so every area is its own: the overalls pocket, the hole in the watering can handle, the grass under the fence. Its example picture is made at load time by painting a list of seed points (`seeds`, one per area) into their areas.
   - 쉬운 그림: 43 simple shapes with one or a few areas.
   - 친구들: the 12 friends.
   - 먹을 것·물건: 21 rewards and things.
   - 그림 장면: 144 scenes for older children: each of the 12 friends in each of 12 places (들판, 바닷가, 밤하늘, 눈 오는 날, 숲속, 꽃밭, 바닷속, 우주, 비 오는 날, 무지개 언덕, 캠핑장, 산골짜기), with something it likes. Each has its own seeded layout (side, trees, stars, flowers…) and 20–96 areas, about 39 on average.
-- Every picture is made from the game's own drawings by taking the colors out. Lines stay dark, every other shape turns white (even a navy penguin), and filled shapes that had no outline get one.
+- Every other picture is made from the game's own drawings by taking the colors out. Lines stay dark, every other shape turns white (even a navy penguin), and filled shapes that had no outline get one.
 - The page is split into areas at the lines (a flood fill at 1024×1024). A stroke colors only the area it started in, so color never runs over a line. A stroke that starts on a line goes to the nearest area.
 - Tools:
   - ✏️ 색연필: grainy colored pencil, drawn as one continuous line per stroke.
