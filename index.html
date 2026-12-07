@@ -1813,7 +1813,8 @@ const DOT_TIERS = [
   { age: '4~5살', min: 6, max: 10, r: 2.2 },
   { age: '6~7살', min: 10, max: 16, r: 1.8 },
   { age: '8~9살', min: 16, max: 26, r: 1.5 },
-  { age: '10살', min: 26, max: 40, r: 1.3 }
+  { age: '10살', min: 26, max: 40, r: 1.3 },
+  { age: '한글', hangul: true, r: 2.3 }
 ];
 // min = fewest dots that still read as the picture
 const DOT_PICS = [
@@ -1932,9 +1933,188 @@ const picKey = (p) => p.name || p.art;
 const picName = (p) => p.name || PIC_NAMES[p.art] || GOAL_NAMES[p.art] || '별';
 function picImg(p, pal) {
   if (p.art) return artImg(p.art, pal);
-  const uri = drawnUri(p, p.fills[pal % p.fills.length]);
+  const uri = p.hsvg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${p.hsvg}</svg>`) : drawnUri(p, p.fills[pal % p.fills.length]);
   if (!imgCache[uri]) { const im = new Image(); im.src = uri; imgCache[uri] = im; }
   return imgCache[uri];
+}
+/* pictures for the 한글 dot pages (100×100, same hand as ART) */
+const HANGUL_ART = {
+  '가방': `
+    <path d="M38 26 Q38 10 50 10 Q62 10 62 26" fill="none" stroke="${O}" stroke-width="4.5" stroke-linecap="round"/>
+    <rect x="18" y="24" width="64" height="70" rx="18" fill="#ff6f91" stroke="${O}" stroke-width="3"/>
+    <path d="M18 46 Q50 58 82 46" fill="none" stroke="${O}" stroke-width="3"/>
+    <rect x="45" y="47" width="10" height="11" rx="3" fill="#ffd23f" stroke="${O}" stroke-width="2.5"/>
+    <rect x="30" y="64" width="40" height="22" rx="8" fill="#ffd23f" stroke="${O}" stroke-width="3"/>
+    <path d="M30 72 H70" stroke="${O}" stroke-width="2.5"/>
+    <path d="M28 32 Q34 28 40 30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`,
+  '다람쥐': `
+    <path d="M58 90 C92 92 100 58 88 40 C80 28 96 18 86 8 C70 0 54 14 62 34 C70 52 70 70 52 80 Z" fill="#c98652" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M70 18 C78 14 84 18 84 26 M74 44 C82 48 84 58 80 66" fill="none" stroke="#a8693c" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="42" cy="72" rx="21" ry="20" fill="#dc9a5c" stroke="${O}" stroke-width="3"/>
+    <ellipse cx="41" cy="75" rx="12" ry="13" fill="#fbe3c4"/>
+    <path d="M24 28 L26 12 L36 24 Z M46 24 L56 12 L58 28 Z" fill="#dc9a5c" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="41" cy="40" r="19" fill="#dc9a5c" stroke="${O}" stroke-width="3"/>
+    <ellipse cx="41" cy="48" rx="11" ry="8" fill="#fbe3c4"/>
+    ${eyes(34, 48, 37, 3.6)}
+    <ellipse cx="41" cy="45" rx="3" ry="2.2" fill="${O}"/>${smile(41, 49, 3.5)}${cheeks(27, 55, 46)}
+    <path d="M34 64 Q42 56 50 64 L48 70 Q42 76 36 70 Z" fill="#a8744a" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M35 64 Q42 58 49 64 Q42 61 35 64 Z" fill="#6b4226" stroke="${O}" stroke-width="2.5"/>
+    <ellipse cx="31" cy="66" rx="5" ry="4" fill="#dc9a5c" stroke="${O}" stroke-width="2.5"/><ellipse cx="53" cy="66" rx="5" ry="4" fill="#dc9a5c" stroke="${O}" stroke-width="2.5"/>
+    <ellipse cx="32" cy="91" rx="8" ry="4" fill="#dc9a5c" stroke="${O}" stroke-width="2.5"/><ellipse cx="52" cy="91" rx="8" ry="4" fill="#dc9a5c" stroke="${O}" stroke-width="2.5"/>`,
+  '라면': `
+    <path d="M70 6 L44 46 M80 10 L50 48" stroke="${O}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M70 6 L44 46 M80 10 L50 48" stroke="#e8b46a" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="50" cy="50" rx="40" ry="11" fill="#ffe08a" stroke="${O}" stroke-width="3"/>
+    <path d="M18 50 q4 -6 8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 M24 55 q4 -6 8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0" fill="none" stroke="#e8a830" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="32" cy="46" rx="9" ry="6" fill="#fff" stroke="${O}" stroke-width="2.5"/><circle cx="32" cy="46" r="3.6" fill="#ffb627"/>
+    <path d="M56 44 l5 -4 l5 4 l5 -4" fill="none" stroke="#4fb36a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M10 52 L90 52 Q88 88 50 90 Q12 88 10 52 Z" fill="#ff7a59" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M16 64 H84 M20 74 H80" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" opacity=".8"/>
+    <path d="M36 90 L64 90 L62 96 L38 96 Z" fill="#ff7a59" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`,
+  '마이크': `
+    <path d="M40 48 L60 48 L55 90 Q50 95 45 90 Z" fill="#5bb7f0" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M48 58 L47 84" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+    <rect x="36" y="44" width="28" height="9" rx="4" fill="#ffd23f" stroke="${O}" stroke-width="3"/>
+    <circle cx="50" cy="27" r="20" fill="#c9c2d6" stroke="${O}" stroke-width="3"/>
+    <path d="M36 16 Q50 26 64 16 M31 26 Q50 38 69 26 M34 37 Q50 46 66 37 M42 9 Q38 27 44 46 M58 9 Q62 27 56 46 M50 7 V47" fill="none" stroke="#9a8fae" stroke-width="2"/>
+    <circle cx="50" cy="27" r="20" fill="none" stroke="${O}" stroke-width="3"/>
+    <path d="M38 17 Q42 13 46 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  '사자': `
+    ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<circle cx="${(50 + 31 * Math.cos(a)).toFixed(1)}" cy="${(52 + 31 * Math.sin(a)).toFixed(1)}" r="13" fill="#e8913a" stroke="${O}" stroke-width="3"/>`; }).join('')}
+    <circle cx="50" cy="52" r="34" fill="#e8913a"/>
+    <circle cx="30" cy="30" r="8" fill="#ffd76b" stroke="${O}" stroke-width="3"/><circle cx="70" cy="30" r="8" fill="#ffd76b" stroke="${O}" stroke-width="3"/>
+    <circle cx="30" cy="30" r="3.5" fill="#ffb3a0"/><circle cx="70" cy="30" r="3.5" fill="#ffb3a0"/>
+    <circle cx="50" cy="53" r="25" fill="#ffd76b" stroke="${O}" stroke-width="3"/>
+    ${eyes(40, 60, 47, 4)}
+    <ellipse cx="50" cy="63" rx="11" ry="8" fill="#fff4d6"/>
+    <path d="M45 58 L55 58 L50 63 Z" fill="${O}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M50 63 V66 M44 67 Q50 71 50 66 Q50 71 56 67" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>${cheeks(34, 66, 60)}`,
+  '참새': `
+    <path d="M78 58 L96 50 L92 66 Z" fill="#8a5a3a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M42 86 V94 M38 94 H46 M58 86 V94 M54 94 H62" stroke="#ff9f1c" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="52" cy="58" rx="32" ry="30" fill="#c98652" stroke="${O}" stroke-width="3"/>
+    <ellipse cx="46" cy="68" rx="20" ry="18" fill="#fbe8cf"/>
+    <path d="M54 52 Q80 48 82 70 Q66 78 56 66 Z" fill="#a8693c" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M62 60 Q70 60 74 66 M60 66 Q66 66 70 70" fill="none" stroke="#6b4226" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M22 46 Q28 22 52 26 Q42 32 40 44 Q30 50 22 46 Z" fill="#8a5a3a"/>
+    <ellipse cx="36" cy="54" rx="9" ry="5" fill="#fff"/>
+    <circle cx="36" cy="44" r="4.2" fill="${O}"/><circle cx="37.5" cy="42.5" r="1.5" fill="#fff"/>
+    <path d="M22 48 L10 52 L22 56 Z" fill="#ffb627" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="32" cy="60" rx="5" ry="3.5" fill="${O}" opacity=".85"/>
+    <ellipse cx="52" cy="58" rx="32" ry="30" fill="none" stroke="${O}" stroke-width="3"/>`,
+  '카메라': `
+    <rect x="28" y="18" width="22" height="14" rx="4" fill="#9a8fae" stroke="${O}" stroke-width="3"/>
+    <rect x="66" y="20" width="12" height="8" rx="3" fill="#ff5a5a" stroke="${O}" stroke-width="2.5"/>
+    <rect x="10" y="28" width="80" height="58" rx="12" fill="#5bb7f0" stroke="${O}" stroke-width="3"/>
+    <path d="M10 44 H90" stroke="${O}" stroke-width="2.5" opacity=".35"/>
+    <circle cx="50" cy="58" r="21" fill="#e9e4f2" stroke="${O}" stroke-width="3"/>
+    <circle cx="50" cy="58" r="14" fill="#3a2e4a"/>
+    <circle cx="50" cy="58" r="8" fill="#6fa8e8"/>
+    <circle cx="45" cy="53" r="3.5" fill="#fff"/>
+    <rect x="72" y="34" width="11" height="7" rx="2" fill="#ffd23f" stroke="${O}" stroke-width="2"/>`,
+  '타조': `
+    <path d="M52 66 L48 92 M66 66 L70 92" stroke="#f2a7a0" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M42 92 H52 M66 92 H76" stroke="#f2a7a0" stroke-width="4" stroke-linecap="round"/>
+    <path d="M84 46 Q98 40 94 54 Q100 60 88 64 Z" fill="#fff" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="62" cy="54" rx="26" ry="17" fill="#5f5070" stroke="${O}" stroke-width="3"/>
+    <path d="M52 48 Q66 44 76 54 Q64 62 52 56" fill="none" stroke="#8a7a9e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M42 50 Q30 40 32 22" fill="none" stroke="${O}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M42 50 Q30 40 32 22" fill="none" stroke="#f7c1c8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M20 22 L8 25 L20 29 Z" fill="#ffb627" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="30" cy="19" r="11" fill="#f7c1c8" stroke="${O}" stroke-width="3"/>
+    <path d="M30 8 q-3 -6 2 -6 M34 9 q2 -6 6 -3" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="28" cy="18" r="4" fill="${O}"/><circle cx="29.5" cy="16.5" r="1.5" fill="#fff"/>
+    <path d="M24 13 L32 12" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`,
+  '파인애플': `
+    <path d="M50 38 L36 8 L46 18 L50 2 L54 18 L64 8 Z" fill="#4fb36a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 38 L24 18 L42 26 Z M50 38 L76 18 L58 26 Z" fill="#6cc24a" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="66" rx="26" ry="29" fill="#ffc93c" stroke="${O}" stroke-width="3"/>
+    <clipPath id="pa"><ellipse cx="50" cy="66" rx="26" ry="29"/></clipPath>
+    <g clip-path="url(#pa)" stroke="#d89a1c" stroke-width="2.5">${[-30, -18, -6, 6, 18, 30].map(k => `<path d="M${30 + k} 36 L${80 + k} 98 M${70 - k} 36 L${20 - k} 98"/>`).join('')}</g>
+    ${eyes(42, 58, 64, 3.6)}${smile(50, 72, 4)}${cheeks(34, 66, 72)}`,
+  '하마': `
+    <ellipse cx="30" cy="20" rx="7" ry="8" fill="#b9a6d8" stroke="${O}" stroke-width="3"/><ellipse cx="70" cy="20" rx="7" ry="8" fill="#b9a6d8" stroke="${O}" stroke-width="3"/>
+    <ellipse cx="30" cy="21" rx="3" ry="4" fill="#f2a7c0"/><ellipse cx="70" cy="21" rx="3" ry="4" fill="#f2a7c0"/>
+    <ellipse cx="50" cy="40" rx="28" ry="22" fill="#b9a6d8" stroke="${O}" stroke-width="3"/>
+    <ellipse cx="50" cy="66" rx="38" ry="25" fill="#c9b8e6" stroke="${O}" stroke-width="3"/>
+    ${eyes(38, 62, 34, 4.5)}
+    <ellipse cx="38" cy="58" rx="4" ry="5.5" fill="#7a6a96"/><ellipse cx="62" cy="58" rx="4" ry="5.5" fill="#7a6a96"/>
+    <rect x="40" y="77" width="7" height="8" rx="2" fill="#fff" stroke="${O}" stroke-width="2"/><rect x="53" y="77" width="7" height="8" rx="2" fill="#fff" stroke="${O}" stroke-width="2"/>
+    <path d="M30 74 Q50 86 70 74" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
+    ${cheeks(22, 78, 66, '#ffb3c7')}`
+};
+/* ---- 한글 점잇기: the dots draw a letter (자음 → 가나다 → 낱말); finishing reads it out,
+   then the picture that starts with it (ㄱ 가방, ㄴ 나비, ㄷ 다람쥐 …) ---- */
+const HANGUL_DOTS = [   // [자음, 이름, 낱말 (ㅏ로 시작하는 것을 먼저)]
+  ['ㄱ', '기역', '가방'], ['ㄴ', '니은', '나비'], ['ㄷ', '디귿', '다람쥐'], ['ㄹ', '리을', '라면'], ['ㅁ', '미음', '마이크'],
+  ['ㅂ', '비읍', '바나나'], ['ㅅ', '시옷', '사자'], ['ㅇ', '이응', '아이스크림'], ['ㅈ', '지읒', '자동차'], ['ㅊ', '치읓', '참새'],
+  ['ㅋ', '키읔', '카메라'], ['ㅌ', '티읕', '타조'], ['ㅍ', '피읖', '파인애플'], ['ㅎ', '히읗', '하마']
+];
+const hangulPic = (word) => HANGUL_ART[word] ? { name: word, hsvg: HANGUL_ART[word] } : DRAWN_PICS.find(p => p.name === word);
+const HANGUL_LEVELS = [
+  ...HANGUL_DOTS.map(([j, name, word]) => ({ ch: j, kind: 'jamo', say: name, line: `${name}, ${word}!`, word })),
+  ...HANGUL_DOTS.map(([, , word]) => { const s = word[0]; return { ch: s, kind: 'syl', say: s, line: `${word}의 ${s}!`, word }; }),
+  ...['가방', '나비', '사자', '하마', '타조', '라면', '참새', '바나나', '마이크'].map(word => ({ ch: word, kind: 'word', say: word, line: `${word}${josa(word, '이에요/예요')}!`, word }))
+].map(h => Object.assign(h, { pic: hangulPic(h.word) }));
+// the letter's strokes as polylines in board units (one jamo, one syllable, or a word side by side)
+function hangulPolylines(text) {
+  const chars = [...text];
+  let out = [];
+  if (chars.length === 1) out = (JAMO[text] ? jamoStrokes(text) : syllableStrokes(text)).map(s => s.pts);
+  else chars.forEach((c, i) => syllableStrokes(c).forEach(s => out.push(s.pts.map(([x, y]) => [i * 82 + x, y]))));   // syllables side by side, then scaled down
+  // grow the letters to fill the board (numbers still need a little room round the edge)
+  const xs = out.flat().map(p => p[0]), ys = out.flat().map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min(88 / (x1 - x0), 84 / (y1 - y0), 1.6), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  return out.map(pl => pl.map(([x, y]) => [50 + (x - mx) * k, 50 + (y - my) * k]));
+}
+// dots go on every end, corner and crossing, then evenly between them; strokes that meet share a dot
+function hangulLevel(lv) {
+  const h = HANGUL_LEVELS[lv % HANGUL_LEVELS.length], lines = hangulPolylines(h.ch), n = [...h.ch].length;
+  const gap = n === 1 ? (h.kind === 'jamo' ? 30 : 22) : 34 / n, tol = gap * .4;
+  const pts = [], seq = [];
+  const dotAt = (p) => { let k = pts.findIndex(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < tol); if (k < 0) { k = pts.length; pts.push(p); } return k; };
+  const ends = lines.flatMap(l => [l[0], l[l.length - 1]]);
+  lines.forEach(pl => {
+    const cum = [0]; for (let i = 1; i < pl.length; i++) cum.push(cum[i - 1] + Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]));
+    const L = cum[cum.length - 1], closed = Math.hypot(pl[0][0] - pl[pl.length - 1][0], pl[0][1] - pl[pl.length - 1][1]) < 1;
+    const at = (s) => { let i = 1; while (i < cum.length - 1 && cum[i] < s) i++; const t = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [pl[i - 1][0] + (pl[i][0] - pl[i - 1][0]) * t, pl[i - 1][1] + (pl[i][1] - pl[i - 1][1]) * t]; };
+    const anchors = [0, L];
+    if (!closed) for (let i = 1; i < pl.length - 1; i++) {   // sharp corners
+      const a1 = Math.atan2(pl[i][1] - pl[i - 1][1], pl[i][0] - pl[i - 1][0]), a2 = Math.atan2(pl[i + 1][1] - pl[i][1], pl[i + 1][0] - pl[i][0]);
+      let d = Math.abs(a2 - a1); d = Math.min(d, 2 * Math.PI - d); if (d > .6) anchors.push(cum[i]);
+    }
+    for (const e of ends) {   // where another stroke starts or ends on this one
+      let best = 1e9, bs = 0;
+      for (let s = 0; s <= L; s += .5) { const p = at(s), dd = Math.hypot(p[0] - e[0], p[1] - e[1]); if (dd < best) { best = dd; bs = s; } }
+      if (best < 2.5 && bs > tol && bs < L - tol) anchors.push(bs);
+    }
+    anchors.sort((a, b) => a - b);
+    const stops = [0];
+    for (let i = 1; i < anchors.length; i++) {
+      const g = anchors[i] - anchors[i - 1]; if (g < tol) continue;
+      const k = Math.max(1, Math.round(g / gap)); for (let j = 1; j <= k; j++) stops.push(anchors[i - 1] + g * j / k);
+    }
+    if (closed && stops.length < 5) { stops.length = 0; for (let j = 0; j <= 5; j++) stops.push(L * j / 5); }
+    const ids = stops.map((s, j) => closed && j === stops.length - 1 ? null : dotAt(at(s)));
+    if (closed) ids[ids.length - 1] = ids[0];
+    ids.forEach((k, j) => { if (j === 0 || k !== ids[j - 1]) seq.push({ i: k, start: j === 0 }); });
+  });
+  // numbers go where they are furthest from every line and every other number
+  const near = lines.flatMap(pl => { const o = []; for (let i = 1; i < pl.length; i++) for (let t = 0; t <= 1; t += .1) o.push([pl[i - 1][0] + (pl[i][0] - pl[i - 1][0]) * t, pl[i - 1][1] + (pl[i][1] - pl[i - 1][1]) * t]); return o; });
+  const lab = [], off = Math.min(7, gap * .42);
+  pts.forEach(p => {
+    let best = null, bv = -1;
+    for (let a = 0; a < 8; a++) {
+      const ang = -Math.PI * .75 + a * Math.PI / 4, q = [p[0] + off * Math.cos(ang), p[1] + off * Math.sin(ang)];
+      let v = Math.min(...near.map(s => Math.hypot(s[0] - q[0], s[1] - q[1])), ...lab.map(s => Math.hypot(s[0] - q[0], s[1] - q[1]) * .8), ...pts.map(s => Math.hypot(s[0] - q[0], s[1] - q[1])));
+      if (q[0] < -4 || q[0] > 104 || q[1] < -4 || q[1] > 104) v -= 50;
+      if (v > bv + .01) { bv = v; best = q; }
+    }
+    lab.push(best);
+  });
+  const r = rng(hash(`dots:h:${lv}`));
+  return { pic: h.pic, pts, seq, lab, hg: h, cx: 50, cy: 50, pal: 0, r: n === 1 ? 2.3 : 1.6, color: PENCILS[(r() * PENCILS.length) | 0] };
 }
 
 let D = null;              // the picture being connected
@@ -1973,8 +2153,9 @@ function spreadDots(pts, n, corners) {
   }
   return [...keep].sort((a, b) => a - b).map(i => pts[i]);
 }
-const dotOrder = DOT_TIERS.map((T, t) => shuffle(DOT_PICS.filter(p => p.min <= T.max).map(p => p), rng(hash('dots:' + t))));
+const dotOrder = DOT_TIERS.map((T, t) => T.hangul ? HANGUL_LEVELS : shuffle(DOT_PICS.filter(p => p.min <= T.max).map(p => p), rng(hash('dots:' + t))));
 function dotLevel(t, lv) {
+  if (DOT_TIERS[t].hangul) return hangulLevel(lv);
   const T = DOT_TIERS[t], order = dotOrder[t], pic = order[lv % order.length];
   const r = rng(hash(`dots:${t}:${lv}`)), o = sampleOutline(pic);
   const cap = Math.max(pic.min, Math.floor(o.L / 7));   // keep dots from crowding on small shapes
@@ -1992,6 +2173,7 @@ function dotLevel(t, lv) {
 function dotsSave() {
   if (!save.dots) save.dots = { t: 0, lv: [0, 0, 0, 0, 0] };
   if (!save.dots.got) save.dots.got = save.dots.lv.map(n => Array.from({ length: n }, (_, i) => i));   // finished pictures, by number
+  while (save.dots.lv.length < DOT_TIERS.length) { save.dots.lv.push(0); save.dots.got.push([]); }   // the 한글 tab came later
   return save.dots;
 }
 function openDots(t) {
@@ -2010,12 +2192,12 @@ function renderDotTabs() {
 function startDots(t, lv) {
   try { speechSynthesis.cancel(); } catch (e) {}
   const L = dotLevel(t, lv);
-  D = Object.assign(L, { t, lv, strokes: [], done: 0, finished: false, revealAt: 0, ptr: null, pen: false, lastMove: performance.now(), readyAt: 0 });
+  D = Object.assign(L, { t, lv, strokes: [], done: 0, finished: false, revealAt: 0, ptr: null, pen: false, lift: false, seen: new Set(), lastMove: performance.now(), readyAt: 0 });
   D.art = picImg(L.pic, L.pal);
   $('#dots-title').textContent = `점잇기 · ${lv + 1}번째 그림`;
   $('#dot-btns').hidden = true;
   dotsLayout();
-  dotBubble(`1부터 ${L.pts.length}까지 차례로 이어 봐요!`, 3000);
+  dotBubble(L.hg ? '반짝이는 점부터 차례로 이어 봐요! 어떤 글자가 나올까?' : `1부터 ${L.pts.length}까지 차례로 이어 봐요!`, 3000);
 }
 let dotBubbleT = 0;
 function dotBubble(text, ms = 2200) {
@@ -2051,13 +2233,24 @@ function dotInk(a, b) {
   c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + (x0 === x1 && y0 === y1 ? .01 : 0), y1); c.stroke();
   c.globalAlpha = .06; c.strokeStyle = D.color; c.stroke();
 }
-const dotR = () => Math.max(7, DOT_TIERS[D.t].r * D.k);
+const dotR = () => Math.max(7, (D.r || DOT_TIERS[D.t].r) * D.k);
+const dotWord = () => D.hg ? D.hg.ch : picName(D.pic);     // shown big when the last dot is reached
+const dotSayWord = () => D.hg ? D.hg.say : picName(D.pic);   // and read out
 // the dot the child should reach next (after the last one, back to 1 to close the shape)
 const dotNext = () => D.done < D.pts.length ? D.done : 0;
 
 // after dot n is reached, one more line back to 1 closes the picture
 function tryReach(x, y) {
   if (!D || D.finished) return false;
+  if (D.hg) {   // letters: stroke by stroke; between strokes the pen lifts and jumps to the next start
+    const s = D.seq[D.done], [tx, ty] = dpx(D.pts[s.i]);
+    if (Math.hypot(x - tx, y - ty) > Math.max(dotR() * 1.9, 20)) return false;
+    D.seen.add(s.i); D.done++; D.lift = false; D.lastMove = performance.now();
+    tone(440 * Math.pow(2, Math.min(D.done, 24) / 12), .1, 'sine', .07);
+    if (D.done === D.seq.length) { finishDots(); return true; }
+    if (D.seq[D.done].start) { D.lift = true; dotBubble('손을 떼고 반짝이는 점에서 다시 시작해요', 1800); }
+    return true;
+  }
   const n = D.pts.length, target = D.done === n ? 0 : D.done, [tx, ty] = dpx(D.pts[target]);
   const hit = Math.max(dotR() * 1.9, 20);
   if (Math.hypot(x - tx, y - ty) > hit) return false;
@@ -2113,14 +2306,14 @@ function finishDots() {
   clearTimeout(dotBubbleT); $('#dot-bubble').classList.add('hide');
   const sv = dotsSave(); sv.lv[D.t] = Math.max(sv.lv[D.t], D.lv + 1); markGot(sv.got[D.t], D.lv); persist();
   tone(784, .18, 'sine', .08);
-  queueSay(picName(me.pic), () => { me.spoken = true; });   // spoken when the finger lifts
+  queueSay(dotSayWord(), () => { me.spoken = true; });   // spoken when the finger lifts
 }
 const dotTapReady = (now) => D && D.finished && D.revealAt === Infinity && D.spoken && now - D.wordAt >= DOT_WORD_MS;
 function revealDots() {
   const now = performance.now(), me = D;
   D.revealAt = now;
   SFX.win(); confetti();
-  const name = picName(D.pic), line = `${name}${josa(name, '이에요/예요')}!`;
+  const name = picName(D.pic), line = D.hg ? D.hg.line : `${name}${josa(name, '이에요/예요')}!`;
   queueSay(line);   // spoken as this tap ends
   setTimeout(() => { if (D === me) dotBubble(line, 4000); }, save.calm ? 300 : 700);
   const row = $('#dot-btns'); row.hidden = false; row.classList.add('arming'); D.readyAt = now + 1300;
@@ -2131,7 +2324,7 @@ function drawDotWord(now) {
   if (!D || !D.finished || !D.ctx) return;
   const t = now - D.wordAt, out = now - D.revealAt;
   if (out > 350) return;
-  const c = D.ctx, word = picName(D.pic);
+  const c = D.ctx, word = dotWord();
   const pop = save.calm ? 1 : Math.min(1, .55 + t / 220 * .45) + (t < 360 ? .08 * Math.sin(Math.min(1, t / 360) * Math.PI) : 0);
   const fs = Math.min(D.size * .26, D.size * .82 / Math.max(2, word.length));
   const font = getComputedStyle(document.body).getPropertyValue('--font-display') || 'sans-serif';
@@ -2161,24 +2354,37 @@ function drawDots(now) {
   c.fillStyle = '#fffdf7'; c.fillRect(0, 0, D.size, D.size);
   // the picture appears under the pencil lines once finished
   const rev = D.finished ? Math.max(0, Math.min(1, (now - D.revealAt) / (save.calm ? 500 : 900))) : 0;
-  if (rev > 0 && D.art.complete) {
+  if (rev > 0 && D.art.complete && D.hg) {   // letters: the picture on top, its word underneath with the letter picked out
+    c.save(); c.globalAlpha = rev;
+    const sc = save.calm ? 1 : 1 + .04 * Math.sin(Math.min(1, rev) * Math.PI), w = 100 * D.k * .66 * sc;
+    c.drawImage(D.art, (D.size - w) / 2, D.pad * .6, w, w);
+    const word = D.hg.word, fs = Math.min(D.size * .15, D.size * .8 / word.length), font = getComputedStyle(document.body).getPropertyValue('--font-display') || 'sans-serif';
+    c.font = `${fs}px ${font}`; c.textBaseline = 'middle'; c.textAlign = 'left';
+    const y = D.pad * .6 + 100 * D.k * .66 + fs * .75, W = c.measureText(word).width; let x = (D.size - W) / 2;
+    [...word].forEach((ch, i) => {
+      c.lineJoin = 'round'; c.lineWidth = fs * .14; c.strokeStyle = '#fff'; c.strokeText(ch, x, y);
+      c.fillStyle = i === 0 && D.hg.kind !== 'word' ? '#ff5a7a' : '#3a2e4a'; c.fillText(ch, x, y);
+      x += c.measureText(ch).width;
+    });
+    c.restore();
+  } else if (rev > 0 && D.art.complete) {
     c.save(); c.globalAlpha = rev;
     const sc = save.calm ? 1 : 1 + .04 * Math.sin(Math.min(1, rev) * Math.PI);
     const w = 100 * D.k * sc, o = (100 * D.k - w) / 2;
     c.drawImage(D.art, D.pad + o, D.pad + o, w, w); c.restore();
   }
   // the child's own pencil lines, wobbles and all
-  c.save(); c.globalAlpha = 1 - rev * .55; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(D.ink, 0, 0); c.restore();
+  c.save(); c.globalAlpha = 1 - rev * (D.hg ? 1 : .55); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(D.ink, 0, 0); c.restore();
   if (rev >= 1) return;
   // dots and numbers
-  const target = D.finished ? -1 : dotNext();
-  const idle = now - D.lastMove, beckon = D.t <= 1 || idle > 5000;
+  const target = D.finished ? -1 : D.hg ? D.seq[D.done].i : dotNext();
+  const idle = now - D.lastMove, beckon = D.hg || D.t <= 1 || idle > 5000;
   const fs = Math.max(12, Math.min(22, R * 1.9));
   c.font = `${fs}px ${getComputedStyle(document.body).getPropertyValue('--font-display') || 'sans-serif'}`;
   c.textAlign = 'center'; c.textBaseline = 'middle';
   c.save(); c.globalAlpha = 1 - rev;
   D.pts.forEach((p, i) => {
-    const [x, y] = dpx(p), on = i < D.done;
+    const [x, y] = dpx(p), on = D.hg ? D.seen.has(i) : i < D.done;
     if (i === target && beckon) {
       const pulse = save.calm ? .5 : .5 + .5 * Math.sin(now / 220);
       c.fillStyle = `rgba(255, 210, 63, ${.35 + .35 * pulse})`;
@@ -2189,7 +2395,7 @@ function drawDots(now) {
     if (!on) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, R * .45, 0, Math.PI * 2); c.fill(); }
     // number sits outside the shape so lines never cover it
     let ux = p[0] - D.cx, uy = p[1] - D.cy; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l;
-    const lx = x + ux * (R + fs * .85), ly = y + uy * (R + fs * .75);
+    const [lx, ly] = D.hg ? dpx(D.lab[i]) : [x + ux * (R + fs * .85), y + uy * (R + fs * .75)];
     c.lineWidth = 4; c.strokeStyle = '#fffdf7'; c.strokeText(String(i + 1), lx, ly);
     c.fillStyle = on ? '#9a8fae' : '#3a2e4a'; c.fillText(String(i + 1), lx, ly);
   });
@@ -2205,7 +2411,7 @@ function drawDots(now) {
     if (D.finished) {
       e.preventDefault();
       if (dotTapReady(performance.now())) revealDots();
-      else if (!D.spoken) { const me = D; queueSay(picName(D.pic), () => { me.spoken = true; }); }   // tapping early hears the word again
+      else if (!D.spoken) { const me = D; queueSay(dotSayWord(), () => { me.spoken = true; }); }   // tapping early hears the word again
       return;
     }
     if (e.pointerType === 'pen') D.pen = true;
@@ -2215,7 +2421,7 @@ function drawDots(now) {
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     const p = pos(e); D.ptr = { id: e.pointerId, x: p.x, y: p.y };
     const u = dunit(p.x, p.y); D.strokes.push([u]); dotInk(u, u);
-    if (!tryReach(p.x, p.y) && D.done === 0) dotBubble('1번 점부터 시작해요', 1600);
+    if (!tryReach(p.x, p.y) && (D.done === 0 || D.lift)) dotBubble(D.hg ? '반짝이는 점에서 시작해요' : '1번 점부터 시작해요', 1600);
   });
   cv.addEventListener('pointermove', (e) => {
     if (!D || !D.ptr || D.ptr.id !== e.pointerId) return;
@@ -2224,6 +2430,7 @@ function drawDots(now) {
       const p = pos(ev), st = D.strokes[D.strokes.length - 1], last = st[st.length - 1], u = dunit(p.x, p.y);
       D.ptr.x = p.x; D.ptr.y = p.y;
       if (Math.hypot(u[0] - last[0], u[1] - last[1]) * D.k < 1.5) continue;
+      if (D.lift) { if (tryReach(p.x, p.y)) { D.strokes.push([u]); dotInk(u, u); } continue; }   // no line across the jump
       if (!D.finished) { st.push(u); dotInk(last, u); }
       tryReach(p.x, p.y);
     }
@@ -3082,6 +3289,10 @@ function renderBonusPick() {
       // a page the child colored shows their own colors; the rest show the empty lines
       face = `<img class="page" src="${colorThumbs[pic.key] || lineArtUri(pic)}" alt="">`;
       label = `${i + 1}번 ${pic.name}`;
+    } else if (isDots && DOT_TIERS[t].hangul) {
+      const h = HANGUL_LEVELS[i];   // letters are no secret: the child picks the one to make
+      face = `<span class="ch${h.ch.length > 2 ? ' long' : ''}">${h.ch}</span>`;
+      label = `${i + 1}번 ${h.kind === 'jamo' ? h.say : h.ch}`;
     } else if (isDots) {
       const pic = dotOrder[t][i];
       // finished pictures show what they were; the rest stay a surprise
@@ -3143,7 +3354,7 @@ window.mazeon = {
   start: startStage, look, get state() { return G; },
   color: { open: openColor, start: startColor, tiers: COLOR_TIERS, lineArt: lineArtUri, get state() { return C; } },
   trace: { open: openTrace, start: startTrace, strokes: syllableStrokes, words: TRACE_TIERS, get state() { return TR; } },
-  dots: { open: openDots, level: dotLevel, pics: DOT_PICS, uri: (p, i) => picImg(p, i).src, get state() { return D; }, solve() { if (!D || D.finished) return; while (!D.finished) { const [x, y] = dpx(D.pts[dotNext()]); tryReach(x, y); } } },
+  dots: { open: openDots, level: dotLevel, pics: DOT_PICS, uri: (p, i) => picImg(p, i).src, get state() { return D; }, solve() { if (!D || D.finished) return; while (!D.finished) { const [x, y] = dpx(D.pts[D.hg ? D.seq[D.done].i : dotNext()]); tryReach(x, y); } } },
   solve() { if (!G || G.won || G.auto.length) return; const from = cellAt(G.pen.x, G.pen.y); G.auto.push(center(from)); for (const c of pathTo(G, from, hintTarget()).slice(1)) G.auto.push(center(c)); G.autoCell = hintTarget(); }
 };
 
