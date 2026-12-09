@@ -2295,7 +2295,8 @@ function say(text, done, report) {
 let sayQ = null, sayQT = 0;
 function queueSay(text, done) { sayQ = { text, done }; clearTimeout(sayQT); sayQT = setTimeout(flushSay, 1500); }
 function flushSay() { if (!sayQ) return; const q = sayQ; sayQ = null; clearTimeout(sayQT); say(q.text, q.done); }
-['touchend', 'click', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, flushSay, true));
+// a finger's pointerup comes just before its touchend: wait for the touchend, which iPad Safari trusts for speech
+['touchend', 'click', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, (e) => { if (e.type === 'pointerup' && e.pointerType === 'touch') return; flushSay(); }, true));
 
 /* finishing: the word shows big and is read out; once it has been read (and at least 2 s
    have passed) the child taps the board to see the picture */
@@ -2411,7 +2412,7 @@ function drawDots(now) {
     if (D.finished) {
       e.preventDefault();
       if (dotTapReady(performance.now())) revealDots();
-      else if (!D.spoken) { const me = D; queueSay(dotSayWord(), () => { me.spoken = true; }); }   // tapping early hears the word again
+      else { const me = D; queueSay(dotSayWord(), () => { me.spoken = true; }); }   // tapping early hears the word again
       return;
     }
     if (e.pointerType === 'pen') D.pen = true;
