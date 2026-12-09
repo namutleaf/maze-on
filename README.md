@@ -76,7 +76,7 @@ Another card on the home screen. A word appears in notebook boxes (with a dashed
 ## Bonus: coloring book (색칠공부)
 Another card on the home screen.
 - Picture tabs:
-  - 이야기 그림 (first tab): story pages: 당근 뽑는 토끼 (drawn by an image model, then tidied) and 꿀단지 안은 곰돌이 (drawn by hand in the same style). Each is a drawing traced into one ink path (`STORY_PICS`), with gaps closed so every area is its own: the overalls pocket, the hole in the watering can handle, the grass under the fence. Its example picture is made at load time by painting a list of seed points (`seeds`, one per area) into their areas.
+  - 이야기 그림 (first tab): story pages drawn by image models, then tidied: 당근 뽑는 토끼 (GPT), 치즈 안은 생쥐, 어항 보는 고양이, 썰매 타는 펭귄, 비 오는 날 오리 (Gemini). The temporary hand-drawn 꿀단지 안은 곰돌이 page was taken out (a save that had it colored drops that mark). Each is a drawing traced into one ink path (`STORY_PICS`), with gaps closed so every area is its own: the overalls pocket, the hole in the watering can handle, the grass under the fence. Its example picture is made at load time by painting a list of seed points (`seeds`, one per area) into their areas.
   - 쉬운 그림: 43 simple shapes with one or a few areas.
   - 친구들: the 12 friends.
   - 먹을 것·물건: 21 rewards and things.
