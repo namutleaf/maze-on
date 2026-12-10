@@ -46,6 +46,7 @@ Node with Playwright is needed for `render_page.js` and `check.js`.
 - `storylib.py`: load ink, draw strokes and arcs, trace, seeds from a color render, save.
 - `pages/bunny_garden.py` + `bunny-garden.png`: 당근 뽑는 토끼 (GPT drawing, with fixes).
 - `pages/mouse_cheese.py`, `cat_fishbowl.py`, `penguin_sled.py`, `duck_rain.py` + their PNGs: four Gemini pages. They needed almost no line fixes (only the mouse's ears were open); most work was placing example colors.
+- `pages/gemini_pages2.py` + `bear-honeypot.png`, `puppy-dig.png`, `squirrel-acorn.png`, `frog-lily.png`: a second Gemini batch (2048px, no line fixes needed). Its example colors are written in coordinates of a 700px grid over the game render, which is the easiest way to read positions off a picture.
 - `pages/bear_honey.py` + `bear-honey.js`: 꿀단지 안은 곰돌이, hand-drawn; no longer in the game, kept as an example of a hand-drawn page.
 - `render_page.js`: render a hand-drawn page's line and color versions.
 - `check.js`, `check.py`: game-resolution area check.
